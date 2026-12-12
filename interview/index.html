@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="zh-CN"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>AI 面试速刷 · FlashQ</title><meta name="description" content="Agent 与大模型面试速刷题库。用短答、得分点和追问准备面试，按公开面经中的考点覆盖篇数排序。">
+<title>AI 面试速刷 · FlashQ</title><meta name="description" content="Agent 与大模型面试速刷题库。用短答、得分点和追问准备面试，收录 6 章、43 节原理与实例详解。">
 <style>
 *{box-sizing:border-box} :root{--bg:#f6f7f9;--paper:#fff;--ink:#171c28;--muted:#667085;--dim:#7a8496;--line:#e5e7ec;--soft:#f5f6f9;--hl:#fff4ec;--accent:#f65b22;--link:#c7400d;--good:#11795a;--leaf:#e1f6ed;--shadow:0 2px 5px #1e243507;--mono:"SFMono-Regular",Consolas,monospace}
 body.dark{--bg:#15171c;--paper:#1e2127;--ink:#f1f3f7;--muted:#bbc1d0;--dim:#a1a9b7;--line:#353941;--soft:#2a2d35;--hl:#3e2a21;--link:#ff9464;--good:#71d6b2;--leaf:#193e36}
@@ -50,6 +50,85 @@ dialog{background:var(--paper);padding:0;border:1px solid var(--line);width:min(
 @media(min-width:761px){aside{contain:size}#card{min-height:clamp(502px,calc(100dvh - 314px),705px)}}
 @media(max-width:760px){.tabs{flex-wrap:wrap;gap:4px 2px}.tabs button{padding:5px 9px;font-size:12px}.tabs span{font-size:11px}.headline p{font-size:12px}.tools .btn{min-height:34px}.tools{margin-top:1px}}
 @media(max-width:365px){.tabs button{gap:4px;padding:4px 7px}.headline p{font-size:11px}}
+/* 题库与章节共用导航，减少题目之间的留白 */
+[hidden]{display:none!important}
+.wrap{width:min(1350px,95%)}
+header .wrap{height:53px}
+.brand{font-size:22px}.brand svg{width:29px}
+nav{margin-left:30px;gap:23px}nav button{font-size:13px}
+.reading-link,.learn,.related a,#reader a{display:inline-flex;text-decoration:none;align-items:center;gap:7px}
+.reading-link{font-size:14px;font-weight:650;color:var(--link)}
+.reading-link:hover,.related a:hover,#reader a:hover{text-decoration:underline;text-underline-offset:4px}
+.hero{padding:12px 0 9px}.headline{gap:11px}.headline>div{display:flex;align-items:center;gap:14px}.headline h1{font-size:24px;letter-spacing:-.7px}.headline p{margin:0;font-size:13px}.art{width:61px;height:43px}
+#progress{display:flex;gap:12px;align-items:center}.meter{width:102px;margin:0;height:5px}
+.filters{gap:7px;flex-direction:row;align-items:center;margin-bottom:11px}
+.tabs{gap:3px;width:auto}.tabs button{font-size:13px;padding:5px 11px}.tabs span{font-size:11px}
+.tools{width:auto;gap:8px}.switch{padding:3px;border-radius:8px}.switch button{height:28px;padding:0 13px;font-size:13px;border-radius:6px}
+.btn,footer .btn,.tools .btn{min-height:34px;font-size:13px;border-radius:8px;padding:0 12px}
+.box{border-radius:12px}.layout{grid-template-columns:minmax(328px,35%) minmax(0,1fr);gap:14px}
+aside .head{padding:12px 12px 7px}.search{height:34px}.caption{padding:8px 2px 0;font-size:12px}
+#list{padding:0 6px 6px}
+.qrow{padding:9px 9px;gap:8px;align-items:center}.qrow.sel{border-radius:6px}.qrow.sel:before{top:7px;bottom:7px}
+.qcopy{display:flex;align-items:center;gap:8px}.qt{font-size:14px;flex:1}.meta{margin:0;font-size:11px;gap:6px;white-space:nowrap}
+.meta span:nth-child(2){width:33px}.meta span:nth-child(3){font-size:0;width:7px;height:7px;background:currentColor;border-radius:8px}
+.qrow>svg{width:13px;margin:0}.no{display:block;font-size:11px}
+#card{min-height:clamp(542px,calc(100dvh - 214px),820px)}
+.content{padding:16px 23px 10px}
+.content .mini{width:29px;height:29px}
+h2{font-size:clamp(22px,1.95vw,26px);margin:6px 0 13px}
+.answer{padding:12px 16px;border-radius:9px}.answer p{margin-top:3px;font-size:16px;line-height:1.65}
+.points{margin-top:14px}.point{margin-top:6px;line-height:1.7;gap:9px}.point span{line-height:20px;width:20px}
+details{padding-top:12px;margin-top:13px}summary{font-size:15px}details p{margin:6px 0 0;font-size:14px;line-height:1.7;color:var(--muted)}
+.learn{display:flex;justify-content:space-between;margin-top:15px;background:var(--soft);padding:10px 12px;border:1px solid var(--line);border-radius:8px;font-size:14px}
+.learn div{display:flex;align-items:center;gap:9px}.learn span{font-size:14px;color:var(--ink)}.learn strong{white-space:nowrap}
+.learn:hover{background:var(--hl);border-color:var(--accent)}
+.related{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;padding:10px 0 0;font-size:13px;color:var(--muted)}
+.related a{color:var(--muted)}.related a:hover{color:var(--link)}
+footer{padding:12px 21px}.hints{padding:10px 0 8px;font-size:11px}
+#reader{padding:17px 0 36px}.reader-top{margin-bottom:14px}.reader-top a,.reader-top button{font-size:14px;font-weight:600}
+.reader-top .crumb{font-size:13px;color:var(--muted)}
+.reading nav button.sel:after{display:none}.reading nav button.sel,.reading nav .sel svg{color:var(--muted)}
+#reader .library{display:grid;grid-template-columns:minmax(242px,25%) minmax(0,1fr);align-items:start;gap:16px}
+.contents{padding:12px;position:sticky;top:12px;max-height:calc(100dvh - 24px);overflow:auto;scrollbar-width:thin}
+.contents details{margin:0;padding:0}.contents summary{padding:11px 5px;font-size:14px;gap:9px}.contents summary span{color:var(--dim);font:12px var(--mono)}
+.contents h3{padding:4px 6px 12px;font-size:14px}.contents h3 a{color:var(--ink)}
+.contents .entry{display:flex!important;width:100%;align-items:baseline!important;gap:9px!important;font-size:13px;color:var(--muted);padding:7px;border-radius:6px}
+.entry span{font:11px var(--mono);white-space:nowrap;color:var(--dim)}.entry.curr,.entry:hover{color:var(--link);background:var(--hl)}
+#reader .entry.curr{font-weight:600}.entry.curr span{color:var(--link)}
+.paper{padding:25px clamp(19px,3.4vw,53px);overflow-wrap:anywhere}
+.paper h1,.book-title{font-size:clamp(23px,2.25vw,32px);line-height:1.4;letter-spacing:-.6px;margin:8px 0 11px}
+.paper p{font-size:16px;line-height:1.9;margin:6px 0 13px}
+.paper .kicker,.kicker{color:var(--link);font-size:13px;font-weight:650}
+.paper .lead{border-left:3px solid var(--accent);background:var(--hl);padding:9px 14px;border-radius:0 7px 7px 0;font-weight:550}
+.paper h3{display:flex;gap:9px;align-items:center;font-size:17px;margin-top:19px}
+.paper h3 small{font:600 13px var(--mono);color:var(--link)}
+.paper pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--soft);color:var(--ink);font:14px/1.8 var(--mono)}
+.paper .reading-foot{flex-wrap:wrap;gap:9px;margin-top:20px;padding:15px 0;border-top:1px solid var(--line);font-size:14px}
+.paper .reading-foot a{max-width:100%;white-space:normal}.reading-foot a:first-child{color:var(--ink)}
+.paper .turn{padding-top:13px;border-top:1px solid var(--line);font-size:14px;align-items:start}.turn>a{max-width:48%}.turn a:last-child{text-align:right}
+.index-intro{color:var(--muted);margin-bottom:15px}
+.book-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.chapter{padding:20px}.chapter h2{font-size:20px;margin-top:0}.chapter h2 a{color:var(--ink)}.chapter p{color:var(--muted);font-size:14px}
+.chapter .entry{display:flex!important;align-items:baseline!important;padding:6px 4px;font-size:14px;gap:11px!important;border-radius:6px;color:var(--ink)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:10px 0 13px;color:var(--dim);font-size:12px}
+.flow b{font-weight:550;padding:3px 6px;background:var(--soft);color:var(--muted);border-radius:4px}
+.math{margin:13px 0;padding:14px 17px;background:var(--soft);border-radius:10px;font-size:14px;border:1px solid var(--line)}
+.math label{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;font-weight:600}
+.math input{flex:1;max-width:280px;min-width:105px;accent-color:var(--accent);cursor:pointer}
+.math output{display:block;color:var(--link);font-weight:600;line-height:1.7;padding-top:6px}
+@media(max-width:1150px){.meta span:first-child{display:none}nav{gap:11px;margin-left:17px}.tabs button{padding:5px 8px}.content{padding:15px 18px 10px}.brand{font-size:20px}}
+@media(max-width:970px){.tabs{flex-wrap:wrap}.tabs button{gap:5px}.tabs button span{display:none}.headline p{font-size:12px}.layout{grid-template-columns:31% minmax(0,1fr)}.no{display:none}.qrow{padding:8px 6px}.qcopy{gap:4px}.meta span:nth-child(2){display:none}.qrow .qt{font-size:13px}.reading-link{font-size:13px}#utility{gap:6px}nav button{gap:4px}nav svg{display:none}#reader .library{grid-template-columns:218px minmax(0,1fr)}}
+@media(max-width:760px){
+.wrap{width:94%}header .wrap{height:auto;padding-top:6px}.brand{font-size:20px}nav{margin:2px auto 0;height:35px}.mini{width:29px;height:29px}.quiet{font-size:12px;padding:4px}.headline>div{display:block}.headline h1{font-size:20px}.headline p{font-size:11px;margin-top:2px}.hero{padding:8px 0 4px}.meter{width:auto}#progress{display:block}.filters{flex-direction:column;align-items:stretch;gap:3px;margin-bottom:7px}.tabs button span{display:block}.tabs button{font-size:12px;padding:4px 7px}.tools .btn{padding:0 9px;min-height:30px;font-size:12px}.switch button{height:25px}.content{padding:11px 13px}.content h2{font-size:20px;margin:7px 0 10px}.answer{padding:10px 12px}.answer p{font-size:15px}.point{font-size:14px;margin-top:5px}.points{margin-top:12px}summary,details p{font-size:14px}#card{min-height:0;margin-bottom:12px}.layout aside .qrow{gap:6px;padding:10px 9px}.meta span:first-child,.meta span:nth-child(2){display:flex}.learn{padding:9px;margin-top:12px}.learn,.learn span{font-size:13px}.learn div{gap:6px}.related{display:grid;grid-template-columns:auto 1fr;gap:3px 9px}.related b{grid-row:1/3}footer{padding:9px 11px}footer .btn{padding:0 9px;min-height:37px}.layout footer{position:sticky;bottom:0;background:var(--paper)}
+#reader{padding:10px 0}.reader-top{margin-bottom:8px}.reader-top .crumb{display:none}#reader .library,.book-grid{grid-template-columns:1fr}.contents{display:none}.paper,.chapter{padding:15px}.paper p{font-size:15px;line-height:1.83}.paper h3{font-size:16px}.paper .turn{font-size:13px}.math{padding:11px}.book-title{margin-top:12px}.chapter .entry{padding:7px 0}.reading-link svg{display:none}.art{display:none}}
+@media(max-width:400px){.brand{font-size:18px;gap:4px}.brand svg{width:24px}.headline p span{display:none}.tabs{gap:1px}.tabs button{padding:4px 6px}.learn div svg{display:none}#utility{gap:4px}.eyebrow{gap:6px}.learn div{display:grid;grid-template-columns:auto 1fr}.reader-top button,.reader-top a{font-size:13px}}
+.instant{display:flex;align-items:baseline;gap:10px;font-size:14px;line-height:1.7;margin:10px 0 0;color:var(--muted)}
+.instant span{color:var(--link);font-weight:650;white-space:nowrap}
+.guide-link{font-size:14px;font-weight:650;padding:2px 4px 6px}
+.inside-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px 12px;margin-bottom:23px}
+.inside-links a{font-size:14px;color:var(--ink);padding:4px}
+@media(max-width:760px){.instant{display:none}.inside-links{grid-template-columns:1fr}.reading-foot a{font-size:13px}.contents{display:none}}
+@media(min-width:761px) and (max-height:800px){.hero{padding:5px 0}.art{height:33px}.filters{margin-bottom:7px}.content{padding-block:11px}.points{margin-top:11px}.learn{margin-top:10px}.point{margin-top:4px}footer{padding-block:9px}}
 </style></head>
 <body><header><div class="wrap between"><button class="brand" data-a="home" aria-label="FlashQ 首页"><svg width="34" height="34" viewBox="0 0 38 38"><rect width="26" height="30" x="3" y="4" rx="7" transform="rotate(-12 16 19)" fill="#ffbb94"/><rect x="8" y="4" width="27" height="30" rx="7" fill="#fa5921" transform="rotate(8 22 19)"/><path fill="white" d="m24 7-11 14 7 1-2 9 12-15-7-1Z"/></svg><span>Flash<em>Q</em></span></button><nav></nav><div id="utility" class="flex"></div></div></header>
 <main class="wrap">
@@ -70,8 +149,810 @@ dialog{background:var(--paper);padding:0;border:1px solid var(--line);width:min(
 <div class="layout"><aside class="box"><div class="head"><div class="phone between"><b>题目列表</b><button data-a="drawer">关闭 ✕</button></div><label class="search"><span id="glass"></span><input type="search" id="search" autocomplete="off" placeholder="搜索题目、考点、公司" aria-label="搜索题目、考点、公司"><kbd>/</kbd></label><div class="caption between"></div></div><div id="list"></div></aside>
 <section id="card" class="box" aria-label="题目详情"></section></div>
 <div class="hints"><span><kbd>←</kbd> <kbd>→</kbd> 切换题目</span><span><kbd>空格</kbd> 显示 / 隐藏答案</span><span><kbd>S</kbd> 收藏</span><span><kbd>/</kbd> 搜索</span></div>
-</main><dialog></dialog><div role="status" id="announce"></div>
+</main><div class="wrap" id="reader" hidden></div><dialog></dialog><div role="status" id="announce"></div>
 <script>
+const guides=[
+ {
+  "title": "从一句目标到一次可验证的行动",
+  "case": "今晚找一场不晚于九点结束的电影",
+  "intro": "用户交给助手的是一个目标。要给出有用的答案，助手需要理解“今晚”和“结束”这两个约束，获得影院实际排片，再对结果做判断。如果缺少城市，第一步应先询问。凭语言模型记忆生成一份看似合理的场次表，不能证明这些票真的存在。",
+  "parts": [
+   [
+    "把目标拆成状态和条件",
+    "假设已确认城市和日期。把最迟结束时间记为 21:00，把查询结果、已检查场次和剩余尝试次数分别保存。系统还需要区分“推荐场次”和“代为购票”的授权范围。这里只允许查询。"
+   ],
+   [
+    "给模型有限的动作集合",
+    "可以让模型在追问、查询场次、读取片长和结束之间选择。应用只接受已注册的动作，检查参数后执行，再把观察结果放入任务状态。对时间加法这种可精确求解的部分，直接交给程序。"
+   ],
+   [
+    "用结果推动下一次选择",
+    "场次 A 在 19:10 开始，片长 125 分钟，预计 21:15 结束。场次 B 在 19:20 开始，片长 90 分钟，预计 20:50 结束。若忽略广告等额外时间，只有 B 符合。场次表只给开始时间时，还需要补查片长。"
+   ],
+   [
+    "验收、停止与恢复",
+    "输出场次、证据和估算前提。影院未提供片长就说明限制，不能擅自当作符合条件。把已经完成的查询带上日期、版本和时间戳，恢复时核对是否仍然有效。这个例子中，查询与判断形成循环，外部程序负责执行边界。"
+   ]
+  ],
+  "check": "为什么不让模型把电影票也买好？",
+  "answer": "查询请求没有授予交易权限。即使模型能找到场次并生成合法的购票参数，也应在明确确认前停下。"
+ },
+ {
+  "title": "让答案能回到原文",
+  "case": "学校图书馆周日能借书吗？",
+  "intro": "检索增强生成（RAG）把可更新的资料放在模型外部。问题到来后，系统先找证据，再让模型根据这些证据组织语言。设计时要能回答三个问题：资料来自哪里，哪些内容进入了模型，哪些证据支持最终结论。",
+  "parts": [
+   [
+    "先定义证据的最小单位",
+    "例子里有两段材料。旧版手册说周日开放，新版通知说周日阅览室开放但借还窗口关闭。保存每一段的文档名、生效日期、适用校区和章节，避免把“开放”误解为“能借书”。"
+   ],
+   [
+    "建库时保留有用结构",
+    "解析页面，去掉页眉和重复导航，保留标题、表头和注释。关键词索引能精确找到“借还窗口”，向量索引能匹配“周末外借”等改写。权限和版本信息随块一起保存。"
+   ],
+   [
+    "问答时分开查找与筛选",
+    "先确认日期、校区和借阅方式。并行搜索并合并相同片段，重排后优先选取当前有效的规定。把原文、来源和版本一起送入模型，要求区分可以查明和没有覆盖的部分。"
+   ],
+   [
+    "验证回答有没有越界",
+    "正确表达是“周日可以进阅览室，人工窗口关闭”。通知没说自助借阅机是否可用，就不能推断周日完全不能外借。对比源文档、检索结果、模型输入和答案，便能区分查错、选错和读错。"
+   ]
+  ],
+  "check": "只更新了向量索引，旧规定为什么还会出现？",
+  "answer": "旧版本可能仍在关键词索引、结果缓存或上轮对话中。所有召回通道都要核对生效版本。"
+ },
+ {
+  "title": "一个 token 怎样穿过 Transformer",
+  "case": "模型读完“巴黎是法国的”，接下来怎样生成？",
+  "intro": "以常见的仅解码器语言模型为例。预训练反复让模型根据前文预测下一个 token。这里的 token 是分词器定义的文本单位，可能是一个字、多个字、单词片段或标点。预测单位与人理解的完整词语并不总是一致。",
+  "parts": [
+   [
+    "分词与向量表示",
+    "分词器把原文变为整数 ID。嵌入表的每一行对应一个可学习向量，查表后得到形状 [T,D] 的序列，T 是 token 数，D 是隐藏维度。相同 ID 起初取到相同的嵌入，后续层再结合所在位置和前文改变它的表示。"
+   ],
+   [
+    "注意力让不同位置交换信息",
+    "在常见的预归一化结构中，先对隐藏状态做归一化，再投影成 Q、K、V。注意力决定当前位置要从哪些历史位置读取多少信息。因果掩码禁止看未来，位置编码提供先后与距离线索。随后把输出通过残差连接加回原表示。"
+   ],
+   [
+    "前馈层在每个位置加工特征",
+    "同一套前馈网络分别作用于各位置，先投影到较宽维度，经非线性或门控变换，再投回隐藏维度。注意力负责跨位置混合，前馈层主要在每个位置内组合特征。重复这些层后，最后一个位置已经包含上文提供的信息。"
+   ],
+   [
+    "把隐藏状态投回词表",
+    "最后一层的表示经归一化和输出投影，得到词表上每个候选的分数。softmax 把分数变成概率，解码器选择一个 token，加入序列，再重复。若“首都”被分成两个 token，必须分两轮生成。"
+   ],
+   [
+    "为什么训练能并行，生成通常逐步进行",
+    "训练序列已知，输入向右错开一位即可同时计算各位置对下一个 token 的交叉熵，掩码防止偷看答案。普通自回归生成时，下一个输入取决于刚刚选出的 token。KV Cache 可以复用旧计算，仍然需要确定新的输入。"
+   ]
+  ],
+  "check": "把词向量放进前馈层就能理解词序吗？",
+  "answer": "逐位置共享的前馈变换本身看不到其他位置。需要跨位置的信息交换和可区分位置的机制。"
+ },
+ {
+  "title": "从预训练到可用的助手",
+  "case": "让模型写出能通过测试的程序",
+  "intro": "做训练设计时先说清三个维度。预训练、监督微调和偏好对齐说明学习信号。全量更新与 LoRA 说明哪些参数可以改变。离线数据与在线采样说明训练样本从哪里来。这些选择可以组合。",
+  "parts": [
+   [
+    "预训练学习语言与代码分布",
+    "用大量序列预测下一个 token，交叉熵损失惩罚模型给真实后续分配过低概率。这个目标能学习语法与模式，但一段像示例的代码未必满足具体测试。"
+   ],
+   [
+    "用示范建立可靠起点",
+    "准备题目、函数签名、正确实现和解释。监督微调让示范答案概率变大。先按题源和相似度切分数据，再比较基本语法、接口合规和测试通过率，避免把见过的变体当作泛化。"
+   ],
+   [
+    "根据可用反馈选择优化目标",
+    "只有成对偏好时，可用 DPO 学习哪条答案更受偏好。能运行隐藏测试时，可以采样多种实现，以执行结果提供奖励。若一道题所有实现都失败，先检查测试环境和初始模型能力。"
+   ],
+   [
+    "选择参数更新范围",
+    "显存紧张时可冻结基座，只在选定层训练低秩增量。适配层的秩决定可表示的更新容量。用相同数据和训练预算比较不同秩，也要检查原本会做的题有没有退步。"
+   ],
+   [
+    "用未参与优化的信号验收",
+    "按新题来源、题目长度和难度报告结果。若奖励增长但隐藏测试不升，回查评分规则、数据重复和输出长度。保留一个明确的基线，避免把采样次数增加的效果当成模型本身进步。"
+   ]
+  ],
+  "check": "LoRA 和 DPO 可以一起用吗？",
+  "answer": "可以。DPO 定义如何从偏好对计算损失，LoRA 决定梯度更新哪些可训练参数。"
+ },
+ {
+  "title": "一条请求怎样占用 GPU",
+  "case": "同样是生成一百个 token，为什么长输入更慢？",
+  "intro": "观察一次请求从排队到释放资源的过程。延迟不同的阶段可能分别受排队、计算、显存容量和内存带宽影响。优化之前先问目标是更快看到第一段答案、生成更流畅，还是让一张卡同时服务更多人。",
+  "parts": [
+   [
+    "请求进入队列",
+    "分词后已知提示长度，输出长度仍是估计。调度器需要平衡在途请求、可用 KV 空间和新提示的处理预算。若队列等待占了大半时间，只优化单个算子可能收效很小。"
+   ],
+   [
+    "预填充处理已有输入",
+    "模型一次处理已知的多个位置，计算各层键值，最后一个位置给出下一个 token 的分数。输入长时常有大量矩阵计算。共享前缀缓存能避开部分重复工作，但需要匹配实际 token 前缀。"
+   ],
+   [
+    "解码重复读取历史",
+    "普通自回归模型每条序列每轮生成一个词元。新查询要读取历史 KV，序列越长，读取量越大。低并发解码常受内存带宽限制，高并发、不同精度和上下文长度会改变瓶颈。"
+   ],
+   [
+    "算出用户感受到的耗时",
+    "假设首 token 用时 0.8 秒，此后每个间隔 0.04 秒，100 个 token 的总时间约为 0.8 + 99 × 0.04 = 4.76 秒。若输入增加只让首 token 用时变成 2 秒，总时间将变为 5.96 秒。"
+   ],
+   [
+    "任务完成后的资源回收",
+    "不再需要的缓存块可归还给其他序列。分页缓解分配浪费，连续批处理让新任务利用已释放的槽位。对比不同方案时同时固定输入、输出、到达率与硬件。"
+   ]
+  ],
+  "check": "一张卡上能同时服务多少用户，只看模型权重够吗？",
+  "answer": "还要扣除运行缓冲、激活与预留空间，再根据活跃序列的总长度和每 token 缓存量估算。吞吐与响应目标可能更早成为限制。"
+ },
+ {
+  "title": "如何判断一次改动值得上线",
+  "case": "新版本答得更快，为什么仍有用户投诉？",
+  "intro": "平均速度改善可能来自简单任务占比升高，也可能来自助手跳过了必要检查。把质量、延迟、成本和错误动作放在同一组任务上比较，才能判断改动真正带来了什么。",
+  "parts": [
+   [
+    "把目标写成可检查的结果",
+    "假设任务是把周五的提醒推迟一小时。既要确认目标提醒时间改变，也要保证没有新增副本、没有改变其他提醒。先冻结初始数据，再运行两个版本。"
+   ],
+   [
+    "沿执行记录定位差异",
+    "为一次请求关联模型版本、输入长度、工具标识、开始与结束时间、结果状态。保留必要的脱敏证据。对照失败样本，找到第一个动作或事实出现分歧的位置。"
+   ],
+   [
+    "分开看中心与尾部",
+    "假设 100 个请求中有 90 个耗时 1 秒，10 个耗时 12 秒。平均值是 2.1 秒，中位数是 1 秒，而按最近秩定义的 P95 是 12 秒。只看平均值会漏掉最慢那组人的体验。"
+   ],
+   [
+    "在发布前验证异常路径",
+    "主动模拟超时、重复请求、任务取消和回执丢失，核对最终状态。把重复写入等严重错误单独设置为发布门槛，避免被大量普通成功样本抵消。"
+   ],
+   [
+    "在发布后继续做对照",
+    "用同期、可比的流量验证效果。按任务难度报告通过率与时延分布，监控每个成功任务的总成本。预先定义回滚条件，并保留能复现异常的版本信息。"
+   ]
+  ],
+  "check": "新版本每次请求更便宜，为什么每次成功反而更贵？",
+  "answer": "如果失败后需要多次重跑，总支出除以成功任务数可能上升。要把失败和重试消耗也算入分子。"
+ }
+],notes=[
+ {
+  "id": 1,
+  "ch": 0,
+  "slug": "workflow",
+  "title": "把决策权放在哪里",
+  "tip": "如果能提前写出每个分支的条件，先做工作流。",
+  "why": "先把任务画成状态图。节点是能观察到的状态，边是允许发生的动作。工作流可以在节点里调用模型做分类或抽取，只要下一步由预设条件控制，整体仍然是固定编排。自主 Agent 适合那些只有看到中间结果，才知道下一步该找什么的问题。",
+  "example": "拿文献综述举例。按 DOI 去重、校验年份、输出固定格式，都可以写成确定的程序。遇到两篇论文的实验结论相反，要不要继续查数据集或补充材料，得先读过证据才知道。这一小段可以让模型选择行动，最多检索三轮。",
+  "limit": "判断价值时，拿同一组问题对照两版。多调用三次工具却只增加篇幅，无法证明改进。单独核对冲突是否查清、错误引用是否减少、每个正确结论多花了多少时间。",
+  "ref": "agents"
+ },
+ {
+  "id": 2,
+  "ch": 0,
+  "slug": "loop",
+  "title": "一次执行循环里的状态变化",
+  "tip": "没有工具调用时，先验收结果，再决定是否结束。",
+  "why": "语言模型每次只根据当前输入给出输出。维持任务连续性的是运行程序。它保存目标、已确认事实、待处理调用和预算。模型输出工具请求后，程序先检查权限和参数，再把带有调用编号的结果交回模型。",
+  "example": "例如要比较两座城市明天的气温。助手发出 A、B 两个查询，B 先返回 18℃，A 后返回 22℃。按返回顺序填表会把城市对调，按调用编号合并才能得到 A 比 B 高 4℃。如果 B 超时，状态里保留“未知”。",
+  "limit": "验收条件可以写成“同一天、两个地点、同一单位、两条有效数据”。条件不全就按剩余预算决定重试、追问或报告部分结果。最终文本只是候选答案，验收条件决定任务是否成功。",
+  "ref": "react"
+ },
+ {
+  "id": 3,
+  "ch": 0,
+  "slug": "memory",
+  "title": "跨会话记忆的写入与失效",
+  "tip": "“这周在成都”和“搬到成都”需要不同的有效期。",
+  "why": "可以把记忆拆成三层。当前任务的工作状态保存尚未完成的动作，经历记录保存某次事件，稳定事实保存能跨任务复用的偏好。读取时先筛选身份、用途和有效期，再按与当前问题的关联程度排序。",
+  "example": "假设原记录是“常住南京”。周一用户说“本周去成都”，系统可新增临时地点和截止日。周四问当地天气时使用成都，下周别继续沿用。用户明确表示已经搬家时，才给旧常住地写入失效时间。",
+  "limit": "把提取、写入、读取分别测试。写入正确但回复仍旧，可能是旧摘要或缓存继续生效。删除记忆时也要检查检索索引与派生摘要，避免在新会话里再次召回。",
+  "ref": "context"
+ },
+ {
+  "id": 4,
+  "ch": 0,
+  "slug": "harness",
+  "title": "模型外部的运行系统",
+  "tip": "把模型换掉，任务的权限、预算与验收规则仍应有效。",
+  "why": "模型负责提出下一步动作。Harness 负责组织输入、调用模型、执行工具、记录状态、约束资源并验证结果。把它拆成三条路径更容易讲清楚。正常路径推进任务，失败路径分类处理异常，恢复路径从已经确认的状态继续。",
+  "example": "以编程助手为例。模型提出修改两个文件，运行程序把改动限制在工作区，记录差异并执行测试。若进程中断，新进程先读取现有差异和测试记录，检查当前文件版本，再决定要不要重做。",
+  "limit": "只保存对话会丢失文件是否已写入、测试基于哪个版本等事实。恢复时以工具实际状态为依据，用版本号和校验值识别过期的结果。",
+  "ref": "agents"
+ },
+ {
+  "id": 5,
+  "ch": 0,
+  "slug": "mcp",
+  "title": "从函数调用到 MCP",
+  "tip": "模型产生调用意图，应用把意图转换成受控的真实请求。",
+  "why": "Function Calling 描述模型与应用之间的工具交互。应用向模型声明工具，模型返回名称和结构化参数。MCP 描述宿主客户端与工具服务之间的通信。客户端可发现工具定义并转给模型，也能直接访问其他资源。",
+  "example": "例如应用发现一个查书工具，将参数约束转为模型所需格式。模型选择按书名查找。宿主补入可信的访问身份，把请求发给服务，再将书目结果交回模型。模型侧调用 ID 和协议层请求 ID 可以不同，宿主负责维护映射。",
+  "limit": "本地函数完全可以通过模型工具接口调用。反过来，普通程序也可以直接使用 MCP 客户端。选型时先看是否需要多个宿主共享同一工具服务，再考虑额外连接和权限管理的代价。",
+  "ref": "mcp"
+ },
+ {
+  "id": 6,
+  "ch": 0,
+  "slug": "skills",
+  "title": "工具、技能与命令行的分层",
+  "tip": "先展示能力描述，命中后再加载操作细节。",
+  "why": "把“实现方式”和“如何使用”分开。CLI 用命令和参数暴露程序，Tool 将一个可执行动作包装为有输入输出约束的接口，Skill 把一类任务的选择条件、操作流程和示例沉淀为可加载的资料。三者并非严格的一一对应。",
+  "example": "以清理表格为例。技能描述规定先检查列类型，遇到歧义日期先询问，再导出副本。读取列和另存文件可以是两个工具，底层也可以复用同一个命令行程序。运行时先只读技能简介，匹配后读取具体说明。",
+  "limit": "当两个技能都声明“处理表格”，模型很难区分。给每个技能补上适用条件、排除条件和正反例。用一组相似输入记录选中率与误触发率。",
+  "ref": "context"
+ },
+ {
+  "id": 7,
+  "ch": 0,
+  "slug": "planning",
+  "title": "边观察边行动，还是先列计划",
+  "tip": "计划要写出依赖，也要写出什么情况会推翻它。",
+  "why": "ReAct 让行动和环境反馈交替发生。先规划再执行则先列子目标、依赖和验收标准，再按计划调用工具。两者可以结合，用计划管理全局，用局部循环承接意外情况。",
+  "example": "一次城市旅行可以先列出到达、参观、返程三个阶段。查到博物馆临时闭馆时，只重新安排中间一段。若替代景点更远，原有的返程时间也要重新验证，不能机械地保留后续计划。",
+  "limit": "判断是否卡住时，比较工具、规范化参数和新证据。相同查询连续两次没有进展就换检索策略。总步数、耗时和成本还应分别设置独立的上限。",
+  "ref": "react"
+ },
+ {
+  "id": 8,
+  "ch": 0,
+  "slug": "team",
+  "title": "多智能体的收益和协作成本",
+  "tip": "并行能节省等待时间，却不一定能节省总计算量。",
+  "why": "先画任务依赖图。彼此独立的分支可以分给不同执行者，所有分支共用一个明确的输出约定。协调者只分发必要输入，收回结论、出处、未解问题，再做冲突检查。",
+  "example": "假设三篇文章的分析各耗时 4 秒，串行是 12 秒。资源充足时并行只需等最慢的 4 秒，再加 3 秒汇总，共 7 秒。如果第三篇必须基于前两篇的结论才能分析，关键路径就变成 4 + 4 + 3 = 11 秒。",
+  "limit": "还要对比相同总预算下的质量。多个助手可能引用同一份错误资料，票数不能代替独立证据。对不一致的字段回到原文验证，必要时明确保留分歧。",
+  "ref": "agents"
+ },
+ {
+  "id": 9,
+  "ch": 0,
+  "slug": "compression",
+  "title": "上下文压缩与证据保留",
+  "tip": "先移走可重建的数据，最后再压缩影响决策的约束。",
+  "why": "输入预算需要给输出和工具返回留余量。把信息按可恢复性分类。重复日志可以保留定位符，早期讨论可压缩成摘要，用户明确限制、版本号和未完成操作则单独存为结构化状态。",
+  "example": "假设可用上下文是 32k，预留输出 4k、工具结果 6k、系统说明 2k，剩给历史和检索证据的只有 20k。历史原本占 24k，把 10k 日志替换为 1k 摘要后，历史占 15k，还能放 5k 新证据。",
+  "limit": "最危险的切点在工具请求与返回之间。压缩时按完整调用单元处理，保留未完成调用的编号。用含有否定条件、时间更正的对话回放，比较压缩前后的关键动作。",
+  "ref": "context"
+ },
+ {
+  "id": 10,
+  "ch": 0,
+  "slug": "schema",
+  "title": "结构合法与执行正确之间",
+  "tip": "校验分四层，依次检查形状、含义、授权和执行结果。",
+  "why": "Schema 可以约束字段、枚举与数值范围。跨字段关系、资源当前状态和操作人的权限还需要应用检查。执行前应根据可信会话确定身份，不能直接认可模型填入的用户标识。",
+  "example": "预约工具接到一个合法日期和两个合法时间，开始却晚于结束。程序在真正写入前指出冲突，让助手只修正这两个字段。如果时间有效但名额已经用完，则要更新候选方案，原样重试无效。",
+  "limit": "将错误分成可改参数、暂时故障、无权限和结果未知。只有第一类适合直接交回模型改写参数。写操作结果未知时，先查原请求结果。",
+  "ref": "mcp"
+ },
+ {
+  "id": 11,
+  "ch": 1,
+  "slug": "pipeline",
+  "title": "离线索引和在线问答",
+  "tip": "两条链路都需要保留同一份文档的身份与版本。",
+  "why": "离线阶段将文档解析为有顺序的段落和表格，按结构切块，并写入来源、版本、访问范围。块内容分别进入文本索引和向量索引。在线阶段先理解查询并校验可见范围，检索候选后合并、排序，给模型提供带出处的片段。",
+  "example": "图书馆的开放时间从 18 点改为 20 点。即使新公告已经入库，旧向量仍可能被搜到。可用稳定文档 ID 和版本号生成新块，确认两类索引已就绪再切换生效版本，旧块从可检索集合退出。",
+  "limit": "验证更新时用同一问题对比旧、新版本，记录候选版本和回答引用。若引用仍指向旧文档，问题可能发生在检索过滤、问答缓存或生成阶段。",
+  "ref": "rag"
+ },
+ {
+  "id": 12,
+  "ch": 1,
+  "slug": "chunk",
+  "title": "切块粒度与父子检索",
+  "tip": "把用于命中的片段和用于理解的片段分开设计。",
+  "why": "一个向量压缩一段文字的语义。块太大时，多个主题互相稀释。块太小又容易只保留结论，丢失前提。先按文档结构确定边界，再按长度细分，给每块记录父段落和页码。",
+  "example": "一张课程收费表把币种放在表头，退费条件写在脚注。只命中价格所在行就可能误读。可以用课程名和行文本生成小块做检索，命中后带回表头、该行和关联脚注，避免把整份手册塞进模型。",
+  "limit": "比较方案时固定最终输入预算。对跨段问题、精确数字问题和概括题分组，分别测证据覆盖与无关内容比例。重叠过大会让同一段挤掉其他证据。",
+  "ref": "rag"
+ },
+ {
+  "id": 13,
+  "ch": 1,
+  "slug": "fusion",
+  "title": "关键词、语义与排名融合",
+  "tip": "两路分数尺度不同，可以先用名次把它们放到同一尺度。",
+  "why": "BM25 根据信息量、词频饱和和文档长度计算词项匹配，适合专名和编号。向量检索利用语义距离识别近义改写。倒数排名融合 RRF 对文档在各路出现的名次取倒数加权求和，未上榜的一路贡献零。",
+  "example": "假设关键词返回 A、B，向量返回 B、C，名次从 1 开始，平滑常数取 60。A 得 1/61，B 得 1/62 + 1/61，C 得 1/62。B 两路都出现，融合后排到第一。",
+  "limit": "常数越大，前几名之间的差距越小。要先按统一文档标识去重，再比较单路与融合的召回。重复配置两条相同的检索器会人为放大一类结果。",
+  "ref": "rrf"
+ },
+ {
+  "id": 14,
+  "ch": 1,
+  "slug": "rerank",
+  "title": "双编码召回和交叉编码重排",
+  "tip": "召回负责别漏掉，重排负责让最有用的证据靠前。",
+  "why": "双编码器独立计算问题向量和文档向量，所以文档可以离线计算。常见交叉编码器将问题与一篇候选联合输入，在词级别建模两者的联系。逐对计算成本较高，适合小规模候选。",
+  "example": "面对“哪条规定不允许延期”，语义召回可能同时找到允许和禁止延期的条款。先从十万段里找 50 段，再重排保留 5 段。若相关段落在第 42 名，重排有机会找回，若在第 51 名则没有机会。",
+  "limit": "分别记录候选召回率和最终排序质量。如果扩大候选池增加了延迟但没有带入更多证据，就应该优先改善查询或索引。",
+  "ref": "rerank"
+ },
+ {
+  "id": 15,
+  "ch": 1,
+  "slug": "diagnosis",
+  "title": "用替换实验定位错答",
+  "tip": "沿证据链找到第一处错误，再替换单个环节确认原因。",
+  "why": "保存本次问题、语料版本、原始候选、重排结果、最终输入和模型输出。先由人确定正确结论需要哪段证据。每一层都核对这段证据是否存在、是否完整、版本是否正确。",
+  "example": "例如正确条款在召回第 6 名，重排后升到第 2 名，拼装时却因表格过长被截掉最后一行。把完整条款单独输入同一模型后答对，再恢复原来的上下文只调整截断边界。第二次也答对，才更支持截断是主因。",
+  "limit": "只喂标准答案会同时改变上下文长度和噪声，不能单凭一次成功就判定检索有错。要控制变量，再用同类失败样本复测。",
+  "ref": "ragas"
+ },
+ {
+  "id": 16,
+  "ch": 1,
+  "slug": "metrics",
+  "title": "命中、召回和排序的分母",
+  "tip": "命中回答有没有，召回衡量找全多少，排序衡量有用结果有多靠前。",
+  "why": "先标出每题所需的相关文档集合。Hit@K 判断前 K 个结果中有没有相关文档，Recall@K 用命中相关文档数除以全部相关文档数。MRR 对每题第一个相关结果的倒数名次求平均。",
+  "example": "题一需要 A、B、C，返回 X、A、Y。题二需要 D，返回 D、X、Z。两题都命中，平均命中率 100%。宏平均召回率为 (1/3 + 1)/2 ≈ 66.7%，MRR 是 (1/2 + 1)/2 = 0.75。",
+  "limit": "如果第一题必须同时看到三份材料，命中率就会过于乐观。还应测完整证据覆盖率、引用是否支撑断言，以及资料缺失时的拒答表现。",
+  "ref": "ragas"
+ },
+ {
+  "id": 17,
+  "ch": 1,
+  "slug": "hnsw",
+  "title": "HNSW 的近似搜索",
+  "tip": "用图上的邻居逐步逼近目标，换来少算距离的机会。",
+  "why": "HNSW 把向量作为节点，每层保留部分近邻连接。上层稀疏，适合快速跨区域移动。搜索从高层入口出发，在当前层找更近的节点，向下继承位置，底层保留一批可继续探索的候选。",
+  "example": "在一万条样本上先精确计算前十邻居，再让近似索引返回十条。如果重合八条，该查询的近邻 Recall@10 为 0.8。提高 efSearch 会扩大查询时的搜索范围，通常也会增加耗时。",
+  "limit": "建图时的连接规模 M 与构建搜索宽度 efConstruction 影响内存、建库成本和图质量。近邻重合度只衡量逼近精确搜索的能力，向量本身是否表达业务相关性还要另测。",
+  "ref": "hnsw"
+ },
+ {
+  "id": 18,
+  "ch": 1,
+  "slug": "grounding",
+  "title": "引用与事实一致性",
+  "tip": "每个可核对的断言，都要能定位到支持它的原文。",
+  "why": "检索命中只能证明找到了相似片段。回答还会经历证据筛选、条件理解和语言生成。任一环节都可能引入原文不支持的细节。评估时把回答拆成单独可以判断真假的陈述。",
+  "example": "原文写“周六面向预约读者开放”，回答却说“周末所有人都能入馆”。这里有两处扩大范围，一处把周六扩大到两天，另一处去掉预约要求。即使引用链接完全正确，结论也没有得到支持。",
+  "limit": "给评测集加入近似条款、旧版通知和无答案问题。分别统计有据断言比例、答案完整性和误拒率，避免模型靠少答或一律拒绝来提高分数。",
+  "ref": "ragas"
+ },
+ {
+  "id": 19,
+  "ch": 2,
+  "slug": "attention",
+  "title": "缩放点积注意力的推导",
+  "tip": "头维度翻四倍，点积的典型波动约翻两倍。",
+  "why": "把当前位置要找的特征写成查询 Q，把可匹配的特征写成键 K，真正要读的内容写成值 V。每个查询与所有可见键做点积，经过缩放、掩码和逐行 softmax 得到权重，再用这些权重加权求和 V。",
+  "example": "设 qᵢ 和 kᵢ 彼此独立、均值为 0、方差为 1。乘积的均值是 0，方差为 E[qᵢ²]E[kᵢ²]=1。若各维乘积互不相关，d 项相加的方差就是 d。除以 √d 后方差回到 1。这个假设用于解释设计动机，实际训练并不强制每维独立。",
+  "limit": "例如 d=64、两个点积为 8 和 0。未缩放时较大项权重约 99.97%，除以 8 后约 73.11%。前者接近饱和，softmax 导数里的 p(1−p) 会变小。实现时只在键所在的轴上归一化。",
+  "ref": "transformer"
+ },
+ {
+  "id": 20,
+  "ch": 2,
+  "slug": "heads",
+  "title": "从矩阵形状写出多头注意力",
+  "tip": "转置要把头移到序列前面，让每个头独立生成一张位置关系表。",
+  "why": "给定形状 [B,T,D] 的输入，先分别投影出 Q、K、V。标准多头注意力把 D 拆成 H 个头，每头 d=D/H。转置后得到 [B,H,T,d]，矩阵乘法作用在末两维，前两维表示批次和头。",
+  "example": "代入 B=2、T=128、D=512、H=8。每头维度 64，Q 乘 K 的转置得到 [2,8,128,128]。归一化后乘 V 得 [2,8,128,64]。转置回 [2,128,8,64]，再合并最后两维并做输出投影。",
+  "limit": "调试时让 T 与 H 取不同值，防止转错维度却恰好通过形状检查。用两个只在未来位置不同的输入，关闭随机失活，因果模型前面位置的输出应一致。",
+  "ref": "transformer"
+ },
+ {
+  "id": 21,
+  "ch": 2,
+  "slug": "gqa",
+  "title": "查询头与 KV 头如何共享",
+  "tip": "GQA 减少存储和读取的 KV 头，查询头仍然分别计算注意力。",
+  "why": "标准多头注意力 MHA 的每个查询头对应自己的键和值。多查询注意力 MQA 让所有查询头共用一组键值。分组查询注意力 GQA 把若干查询头分成一组，每组共用一份 K 和 V。",
+  "example": "假设有 32 个查询头、8 个 KV 头且连续分组。第 0 到 3 个查询头都读取 KV 头 0，第 4 到 7 个读取 KV 头 1。查询向量不同，算出来的权重和输出仍然可以不同。",
+  "limit": "缓存大小从 32 份变为 8 份，理论上下降 75%。若实现先把缓存物理复制回 32 份再计算，临时内存和带宽收益会缩水。要区分缓存占用、临时张量与整机吞吐。",
+  "ref": "gqa"
+ },
+ {
+  "id": 22,
+  "ch": 2,
+  "slug": "rope",
+  "title": "旋转位置编码为什么能表示距离",
+  "tip": "两个旋转后的向量做点积，角度差会留下相对距离。",
+  "why": "没有位置特征时，自注意力难以分辨词序。RoPE 把查询和键的维度成对分组，第 i 对在位置 m 旋转 mθᵢ。每对采用不同的角频率，用不同尺度描述距离。",
+  "example": "若查询与键原本都是 (1,0)，每步旋转 30°。位置 2 和 5 相差三步，内积为 cos(90°)=0。两者一起平移到 7 和 10，角度差仍是 90°。更一般地，旋转矩阵满足 RₘᵀRₙ=Rₙ₋ₘ。",
+  "limit": "数学上能计算远距离的位置，不代表模型见过那样的相位组合。位置插值把更长的序列映射回较小范围，会让近邻位置更接近，评估要同时覆盖短文与长文。",
+  "ref": "rope"
+ },
+ {
+  "id": 23,
+  "ch": 2,
+  "slug": "sampling",
+  "title": "从 logits 到下一个 token",
+  "tip": "温度改分布，Top-k 和 Top-p 改候选集合，最后才抽样。",
+  "why": "模型为词表里每个候选输出一个未归一化分数 logit。对正温度 T，先除以 T 再做 softmax。两个候选的概率比为 exp((z₁−z₂)/T)，因此低温会放大原本的偏好。",
+  "example": "假设得到的概率按降序为 0.55、0.25、0.15、0.05。Top-k 取 2 会固定保留前两项。Top-p 取 0.9 时，前两项仅累计到 0.8，需要保留第三项，然后把留下的三项分别除以 0.95。",
+  "limit": "若同时设置多种采样规则，执行顺序和最少保留数量会影响结果。温度为零通常由实现切换到贪心解码，不应代入除法；它也不能保证事实正确。",
+  "ref": "sampling"
+ },
+ {
+  "id": 24,
+  "ch": 2,
+  "slug": "moe",
+  "title": "稀疏专家模型怎样分配计算",
+  "tip": "总参数量决定要存多少，激活参数量影响单个词要计算多少。",
+  "why": "MoE 常用多个专家网络替代部分稠密前馈层。路由器根据每个 token 的隐藏向量产生专家分数，选择少数几个专家，把各自输出按权重合并。注意力和其他共享层仍然要计算。",
+  "example": "假设一层有 8 位专家，每位 1 亿参数，每个词只选 2 位。专家部分总计 8 亿参数，单词激活约 2 亿。若有 100 个词就有 200 次分配，理想均衡时每位承担 25 次。",
+  "limit": "若某位拿到 80 次，其他设备可能一直等它。跨卡通信、专家容量和路由均衡共同决定速度。均衡损失权重太大，也可能破坏有意义的专业化。",
+  "ref": "moe"
+ },
+ {
+  "id": 25,
+  "ch": 2,
+  "slug": "long-context",
+  "title": "长序列的计算与访存",
+  "tip": "限制连接数和减少显存读写是两种不同的优化。",
+  "why": "全注意力中每个查询与所有键比较。长度 T、头维度 d 时，打分和加权求和的主要计算量分别随 T²d 增长。因果掩码只保留一侧三角区域，数量级仍然是二次。",
+  "example": "长度 8192 时，一个头的完整分数矩阵有 67,108,864 个元素，按每项两字节约 128 MiB。若每个位置最多只看 512 个键，最多约 419 万个位置对，但远处信息可能无法直接到达。",
+  "limit": "FlashAttention 把 Q、K、V 分块，在片上维护每行最大值、归一化因子和输出累积量，避免完整中间矩阵往返显存。标准版本仍计算完整注意力，数值舍入可能不同。",
+  "ref": "flash"
+ },
+ {
+  "id": 26,
+  "ch": 3,
+  "slug": "lora",
+  "title": "低秩更新的参数量与梯度",
+  "tip": "秩决定更新子空间的容量，冻结基座并不会消除全部激活开销。",
+  "why": "对原始权重 W∈ℝᵐˣⁿ，训练一个分支 ΔW=(α/r)BA。A 先把 n 维输入投影到 r 维，B 再映回 m 维。增量的秩不超过 r，训练时只更新这两个小矩阵。",
+  "example": "取 m=n=4096、r=8。全矩阵有 16,777,216 个参数，低秩分支有 65,536 个，约为原矩阵的 0.39%。这只比较一个被适配的投影层，整模型占比取决于选了哪些层。",
+  "limit": "若两个矩阵都为零，梯度里的 Bᵀ 和 Aᵀ 会让两支都没有更新。常用做法是 A 随机、B 为零，初始输出保持不变，第一步 B 可以获得梯度。选秩时对照留出任务和资源消耗。",
+  "ref": "lora"
+ },
+ {
+  "id": 27,
+  "ch": 3,
+  "slug": "sft",
+  "title": "模仿示范与优化结果",
+  "tip": "SFT 告诉模型示范怎么写，强化学习让它从自己生成的结果里获得反馈。",
+  "why": "监督微调通常在给定前文和正确历史的条件下，提高目标 token 的概率。对话训练常只对助手回答计算损失。强化学习改为从策略中采样，依据任务结果调整生成这些动作的概率。",
+  "example": "用单元测试教模型写代码时，SFT 可以示范函数签名、错误处理和一种实现。之后的奖励可依据隐藏用例通过率，允许不同但正确的写法。先测初始策略能否生成一些可运行解，再决定是否值得做强化学习。",
+  "limit": "若几乎所有答案都编译失败，奖励无法区分更好的策略。先检查运行环境、补基础示范或降低任务难度。若主要问题是知识过期，优先更新数据来源。",
+  "ref": "sft"
+ },
+ {
+  "id": 28,
+  "ch": 3,
+  "slug": "grpo",
+  "title": "PPO 和 GRPO 的优势估计",
+  "tip": "优势衡量一个动作比基线好多少，关键是基线怎样得到。",
+  "why": "经典 PPO 常训练价值网络，根据当前状态估算未来回报，并结合实际轨迹计算优势。策略更新比较新策略和采样旧策略对同一动作的概率，使用裁剪目标限制过大的更新收益。",
+  "example": "GRPO 对同一题采多条答案，用组内表现作基线。简化为序列奖励，若四条奖励为 1、1、0、0，则均值 0.5、总体标准差 0.5，标准化优势约为 1、1、−1、−1。这里忽略数值稳定项。",
+  "limit": "这样省去单独训练价值网络，但每道题要生成多份答案。组内全同分时相对信号消失。不同实现的方差估计、长度归一化和 KL 项可能不同，比较时先说明版本。",
+  "ref": "grpo"
+ },
+ {
+  "id": 29,
+  "ch": 3,
+  "slug": "dpo",
+  "title": "DPO 的偏好边距",
+  "tip": "DPO 优化一对回答的相对优势，单看优选答案概率会漏掉一半信息。",
+  "why": "对同一提示准备优选回答和落选回答。分别计算策略与固定参考模型对整条回答的对数概率差。用优选差减落选差得到边距 Δ，最小化 −log σ(βΔ)。参考模型给出起始偏好的比较基准。",
+  "example": "假设优选回答相对参考模型的对数概率提高 0.4，落选降低 0.6，边距为 1。若 β=1，损失约为 0.313，比边距为零时的 0.693 更小。这是计算示例，不是推荐超参数。",
+  "limit": "偏好对的标签噪声会直接影响学习方向。若标注者总选更长的回答，模型可能学到长度偏好。构造内容相近、长度不同的对照样本单独验证。",
+  "ref": "dpo"
+ },
+ {
+  "id": 30,
+  "ch": 3,
+  "slug": "group-size",
+  "title": "组大小与有效样本预算",
+  "tip": "同一题多采几次能增加对照，也会减少预算内可覆盖的题数。",
+  "why": "用二元奖励做简化分析。假设独立采样、每次答对概率 p、每题采 G 条。全对概率为 pᴳ，全错为 (1−p)ᴳ，剩余概率就是组内有正负对照的概率。",
+  "example": "当 p=0.5，G=4 时，混合组概率 87.5%。固定生成 64 条，可以覆盖 16 题，期望约 14 组有对照。G=16 时单组几乎必有对照，却只覆盖 4 题。不同组的样本量也不同。",
+  "limit": "这不是通用最优公式。实际样本相关、长度不同、奖励可能连续。比较时对齐总 token 与时间预算，统计有效组比例、独立题覆盖和新题效果。",
+  "ref": "grpo"
+ },
+ {
+  "id": 31,
+  "ch": 3,
+  "slug": "reward",
+  "title": "奖励投机与独立验收",
+  "tip": "当评分器成为优化目标，模型可能利用它没有覆盖的部分。",
+  "why": "奖励把复杂目标压缩成一个数。规则适合检查编译、数值或结构，偏好模型适合难以枚举的表达质量。每个分数都要写清它不能衡量什么，保留独立于训练奖励的验收方法。",
+  "example": "假设摘要奖励为“提到一个关键词加一分”，模型可以列出所有关键词而不表达关系。检查高分低质量样本后，将事实正确性作为门槛，再评估覆盖度和简洁度，同时准备包含否定与因果关系的反例。",
+  "limit": "把奖励、盲评胜率、长度和重复比例放在同一训练进度上看。奖励上升而盲评下降时，先核查投机模式和数据分布，再调整权重。",
+  "ref": "reward"
+ },
+ {
+  "id": 32,
+  "ch": 3,
+  "slug": "kl",
+  "title": "参考策略与更新幅度",
+  "tip": "PPO 的局部裁剪与相对参考策略的 KL 惩罚控制的是不同距离。",
+  "why": "KL 散度衡量两个分布的差异。以当前策略 p 和参考策略 q 为例，正向 KL 是在 p 下对 log(p/q) 求期望。常见做法从任务奖励中扣除带系数的偏离代价，让策略改进时仍保留基座能力。",
+  "example": "设 p=(0.9,0.1)，q=(0.5,0.5)，则 KL≈0.9 ln1.8 + 0.1 ln0.2≈0.368。若系数为 0.1，代价约为 0.0368。单个样本的对数比可以是负数，完整分布的 KL 非负。",
+  "limit": "连续小步也可能走得很远。即使每次与采样旧策略的变化不大，经过很多轮仍可能偏离固定参考模型。应同时监控任务指标、参考 KL、熵和保留能力。",
+  "ref": "ppo"
+ },
+ {
+  "id": 33,
+  "ch": 4,
+  "slug": "kv",
+  "title": "KV Cache 显存从哪里来",
+  "tip": "在其他条件相同时，历史长度、并发数、KV 头数翻倍都会让缓存翻倍。",
+  "why": "因果解码时，新增的词不会改变正常情况下旧位置的表示。每层把已经得到的键和值存起来，新位置只需生成自己的 Q、K、V，再用新 Q 读取全部可见 KV。缓存避免重复投影，但仍要读取历史。",
+  "example": "单个 token 每层有 K、V 两份向量。32 层、8 个 KV 头、头维 128、每元素 2 字节，单 token 占 2×32×8×128×2=131072 字节，即 128 KiB。4096 个 token 合计 512 MiB，8 条这样的序列需要 4 GiB。",
+  "limit": "这里假设完整缓存、无共享，忽略分页空位与元数据。不同长度应把活跃序列长度相加。计算还能接多少请求前，先扣掉权重、激活、运行缓冲和预留空间。",
+  "ref": "paged"
+ },
+ {
+  "id": 34,
+  "ch": 4,
+  "slug": "pages",
+  "title": "分页管理如何减少浪费",
+  "tip": "逻辑上连续的序列，在显存里可以使用多个不相邻的物理块。",
+  "why": "生成前通常不知道回答会有多长。为每个请求预留最大连续空间会浪费显存。分页管理把序列拆成固定容量的逻辑块，按实际增长分配物理块，用块表记录映射，完成后单独回收。",
+  "example": "假设块大小为 16 个 token。一个长度为 33 的请求需要 3 块，容量 48，最后一块空 15 个位置。增长到 48 时不用申请新块，生成第 49 个 token 才要第四块。",
+  "limit": "块过大时尾部空位增加，块过小时映射和管理开销变大。分页改善分配效率，并不自动压缩每个 KV 元素，也不等于减少模型参数。",
+  "ref": "paged"
+ },
+ {
+  "id": 35,
+  "ch": 4,
+  "slug": "prefix",
+  "title": "前缀缓存与复用边界",
+  "tip": "缓存命中取决于相同计算前缀，语义相似不足以复用。",
+  "why": "同一模型前向计算中，后面位置的键值依赖前缀。前缀缓存根据分词后的序列及必要的运行配置定位可复用部分，跳过重复预填充。首个差异之后通常要重新计算。",
+  "example": "两次请求都含 1500 个相同的系统指令 token，末尾问题不同。若实现按完整的 16 token 块复用，且缓存未淘汰，公共前缀中可复用 93 个整块，共 1488 个 token。把时间戳移到最前会让差异提前。",
+  "limit": "命中收益主要体现在输入处理与首字等待。输出仍要生成。按模型、适配器和访问范围隔离缓存，分别记录复用 token 比例和实际节省的处理时间。",
+  "ref": "sglang"
+ },
+ {
+  "id": 36,
+  "ch": 4,
+  "slug": "batch",
+  "title": "连续批处理与排队时间",
+  "tip": "短请求结束后就让新请求加入，避免整批等待最长的一条。",
+  "why": "预填充阶段一次处理许多输入位置，生成阶段每轮通常为每条活跃序列生成一个新 token。静态批次直到整批结束才接新任务，连续批处理则能在迭代边界移除完成者、接入排队者。",
+  "example": "简化为两个执行槽，A 要生成 2 个词，B 要 8 个，C 已排队且需要 3 个。忽略预填充并假设每轮等长。静态调度要用 8+3=11 轮，连续调度让 C 在第 3 轮加入，第 5 轮完成，总计仍是 8 轮。",
+  "limit": "实际长提示会与正在生成的请求竞争算力。分块预填充可以避免一次占用过久。比较时保持到达率和长度分布一致，同时检查首字时间、生成间隔和吞吐。",
+  "ref": "paged"
+ },
+ {
+  "id": 37,
+  "ch": 4,
+  "slug": "quant",
+  "title": "低精度推理与误差来源",
+  "tip": "先确认要压缩的是权重、激活还是缓存，不同瓶颈需要不同方案。",
+  "why": "量化将连续值近似映射到有限整数，推理时用缩放系数恢复近似值或用低精度算子直接计算。范围太小会截断异常值，范围太大会让常见小值落在同一格。分组缩放可以减少这种冲突。",
+  "example": "假设对称量化只用 −7 到 7。最大绝对值为 14 时步长为 2，数值 5.1 会被近似成 6。如果单个异常值把范围扩大到 70，步长变成 10，同样的 5.1 就会变为 10。",
+  "limit": "权重量化适合降低常驻显存，KV 量化针对长上下文缓存。目标硬件若缺乏对应算子，反量化与重排可能抵消带宽收益。用相同输入长度和并发对比质量与速度。",
+  "ref": "quant"
+ },
+ {
+  "id": 38,
+  "ch": 5,
+  "slug": "evaluation",
+  "title": "用环境状态验证任务完成",
+  "tip": "先写验收标准，再运行助手，最后分别判断结果与动作。",
+  "why": "一条评测用例应包含初始状态、用户目标、工具环境、允许动作、结束条件和评分方法。规则适合核对精确事实，人工或模型评审适合开放表达。开放评审要先用人工样本校准。",
+  "example": "把周三读书会从 14 点改到 15 点。成功要求活动 ID 不变、开始时间正确、持续时间不变、其他日程未动。如果助手先删后建，时间也许正确，但邀请关系可能丢失。单读回答看不出差别。",
+  "limit": "对每题从相同初始状态重复运行。三次中至少一次成功衡量可找到解的能力，三次都成功更关注稳定性。若每次独立成功率 0.8，两者分别为 99.2% 和 51.2%。",
+  "ref": "eval"
+ },
+ {
+  "id": 39,
+  "ch": 5,
+  "slug": "latency",
+  "title": "沿关键路径排查延迟",
+  "tip": "先判断哪段等待影响最终完成时间，再谈优化。",
+  "why": "为一次请求记录排队、模型预填充、生成、并行工具、重试和结果校验的起止时间。用同一标识串起各段，并关联输入长度和模型版本。分位数必须从真实请求样本计算，不能把每段的 P95 直接相加。",
+  "example": "排队 100ms、模型选工具 400ms、两个并行查询分别为 300ms 和 900ms，最后生成 600ms。总时间是 100+400+900+600=2000ms。把快查询从 300ms 缩到 100ms，在无资源竞争时总耗时不变。",
+  "limit": "检查线上变慢是所有请求一起变慢，还是少数长尾请求拖累。按上下文长度、并发度和工具分组，选择典型慢请求回放，防止把流量结构变化误判成模型退化。",
+  "ref": "tail"
+ },
+ {
+  "id": 40,
+  "ch": 5,
+  "slug": "idempotency",
+  "title": "回执丢失与安全重试",
+  "tip": "只要写入和本地记账之间可能中断，重放就必须考虑重复效果。",
+  "why": "发起写操作前，持久化稳定的业务操作标识和参数摘要。接收端将标识与写入结果原子地关联。同一标识同一参数重复到达时返回原结果，标识相同但参数不同则拒绝或要求重新确认。",
+  "example": "假设预订请求 K7 在服务端成功，回复在途中丢失。本地恢复后看到任务仍在进行，先按 K7 查结果。若查到原预约，补记完成即可。若仍在处理中，等待或继续核对，不能用新编号重复预订。",
+  "limit": "本地锁只能减少并发，无法证明远端是否成功。对方不支持去重、状态查询或可靠对账时，应保留未知状态并进入人工核对，避免承诺绝对只执行一次。",
+  "ref": "idem"
+ },
+ {
+  "id": 41,
+  "ch": 5,
+  "slug": "overload",
+  "title": "按请求成本做准入控制",
+  "tip": "相同 QPS 也可能产生完全不同的计算和显存压力。",
+  "why": "同时观察到达率、在途任务、输入 token、预计输出长度、排队时间和可用 KV 容量。给不同租户和优先级分配预算，短交互与长批处理分开排队，避免少量长请求占满资源。",
+  "example": "稳态下平均在途数约等于吞吐率乘平均停留时间。若每秒完成 20 个请求，平均耗时 3 秒，约有 60 个在途请求。耗时翻倍且吞吐不变，在途量就变为 120。该关系不能拿来精确预测瞬时峰值。",
+  "limit": "队列应有容量和期限，来不及完成的请求尽早返回可识别的过载信号。上游只在总预算内退避重试，并加入随机抖动，避免多个调用方在同一时刻再次压垮服务。",
+  "ref": "load"
+ },
+ {
+  "id": 42,
+  "ch": 5,
+  "slug": "stream",
+  "title": "流式体验与真实完成时间",
+  "tip": "首个事件、首个有效内容和最终结果是三个不同的时间点。",
+  "why": "服务端可以通过 SSE 在一个 HTTP 响应里持续推送事件。先区分排队通知、工具进度、正文增量和最终状态。客户端按运行 ID 和事件序号合并，避免重连把同一段正文追加两次。",
+  "example": "请求发出 0.2 秒收到“已接收”，1.5 秒才看到第一句有用内容，6 秒生成完成。把 0.2 秒当成首个有效内容会高估体验提升。若用户要的是已保存的文件，还要再等保存确认。",
+  "limit": "出现成批到达时，分别检查生成时间、服务端刷新、代理缓冲和客户端渲染。慢消费者要限制缓存。断开连接是否取消任务，取决于任务是交互式还是允许后台继续。",
+  "ref": "sse"
+ },
+ {
+  "id": 43,
+  "ch": 5,
+  "slug": "ablation",
+  "title": "用配对结果解释效果提升",
+  "tip": "关注哪些题从错变对，也关注哪些原本正确的题被改坏了。",
+  "why": "先固定测试集、语料和评分器，在相同题目上比较新旧方案。做消融时只替换一个待研究组件。对随机性高的任务重复运行，保留分组和版本，最后再用未参与调参的数据验证。",
+  "example": "在 100 道题上，两版都答对 65 道，都答错 15 道。新版修好 14 道，另有 6 道从对变错。旧版正确率 71%，新版 79%，净增 8 个百分点。只报修好 14 道会掩盖回退。",
+  "limit": "对配对样本可按题目做自助重采样估计差值区间。线上再做同期随机分流，跟踪成本、延迟及严重错误。若无法随机分流，要明确季节、流量构成等混杂因素。",
+  "ref": "eval"
+ }
+],chapters=[
+ {
+  "slug": "agent",
+  "title": "Agent 的决策与执行",
+  "lead": "一次任务如何从自然语言变成可靠的动作？先分清谁做决定，再看执行状态、记忆和工具怎样配合。",
+  "flow": "输入目标→模型选动作→程序检查与执行→读取结果→验收",
+  "start": 1
+ },
+ {
+  "slug": "rag",
+  "title": "检索增强生成与证据质量",
+  "lead": "RAG 把外部文档变成回答时可用的证据。先看资料怎样进入索引，再沿着一次错误回答查找证据在哪一步丢失。",
+  "flow": "解析资料→建立索引→召回候选→重排证据→生成与核验",
+  "start": 11
+ },
+ {
+  "slug": "model",
+  "title": "大模型如何理解与生成文本",
+  "lead": "从一个词怎样读取其他位置的信息开始，逐步理解多头、位置、采样和稀疏计算。文中的 T 表示序列长度，d 表示单个头的维度。",
+  "flow": "分词与嵌入→注意力→前馈网络→输出分数→采样",
+  "start": 19
+ },
+ {
+  "slug": "training",
+  "title": "从监督微调到偏好对齐",
+  "lead": "先区分更新哪些参数、训练信号从哪来、如何约束策略变化。这三个问题对应不同层次，LoRA 可以与多种训练目标组合。",
+  "flow": "示范数据→监督微调→生成候选→偏好或奖励→独立评测",
+  "start": 26
+ },
+ {
+  "slug": "inference",
+  "title": "推理部署与显存预算",
+  "lead": "大模型服务先并行处理输入，再逐个生成新词。把计算量、显存容量和内存带宽分开，才能判断应该从哪一层优化。",
+  "flow": "请求排队→预填充 Prefill→保存 KV→逐词 Decode→释放资源",
+  "start": 33
+ },
+ {
+  "slug": "engineering",
+  "title": "从评测到线上可靠性",
+  "lead": "一次看起来成功的回答，可能掩盖重复写入、错误状态或高昂成本。先定义可验证的成功，再判断系统是否更快、更稳。",
+  "flow": "定义成功→记录执行→定位异常→验证修复→对照发布",
+  "start": 38
+ }
+],references={
+ "agents": [
+  "Building Effective Agents · Anthropic",
+  "https://www.anthropic.com/research/building-effective-agents"
+ ],
+ "context": [
+  "Effective Context Engineering · Anthropic",
+  "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+ ],
+ "react": [
+  "ReAct · 推理与行动",
+  "2210.03629"
+ ],
+ "mcp": [
+  "MCP · 协议架构",
+  "https://modelcontextprotocol.io/docs/learn/architecture"
+ ],
+ "rag": [
+  "Retrieval-Augmented Generation",
+  "2005.11401"
+ ],
+ "rrf": [
+  "Elasticsearch · 排名融合",
+  "https://www.elastic.co/guide/en/elasticsearch/reference/current/rrf.html"
+ ],
+ "rerank": [
+  "Passage Re-ranking with BERT",
+  "1901.04085"
+ ],
+ "ragas": [
+  "RAGAS · 检索增强生成评估",
+  "2309.15217"
+ ],
+ "hnsw": [
+  "Hierarchical Navigable Small World Graphs",
+  "1603.09320"
+ ],
+ "transformer": [
+  "Attention Is All You Need",
+  "1706.03762"
+ ],
+ "gqa": [
+  "GQA · 分组查询注意力",
+  "2305.13245"
+ ],
+ "rope": [
+  "RoFormer · 旋转位置编码",
+  "2104.09864"
+ ],
+ "sampling": [
+  "The Curious Case of Neural Text Degeneration",
+  "1904.09751"
+ ],
+ "moe": [
+  "Switch Transformers",
+  "2101.03961"
+ ],
+ "flash": [
+  "FlashAttention",
+  "2205.14135"
+ ],
+ "lora": [
+  "LoRA · 低秩适配",
+  "2106.09685"
+ ],
+ "sft": [
+  "InstructGPT · 从人类反馈中学习",
+  "2203.02155"
+ ],
+ "grpo": [
+  "DeepSeekMath · GRPO",
+  "2402.03300"
+ ],
+ "dpo": [
+  "Direct Preference Optimization",
+  "2305.18290"
+ ],
+ "reward": [
+  "Learning to Summarize from Human Feedback",
+  "2009.01325"
+ ],
+ "ppo": [
+  "Proximal Policy Optimization",
+  "1707.06347"
+ ],
+ "paged": [
+  "PagedAttention · vLLM",
+  "2309.06180"
+ ],
+ "sglang": [
+  "SGLang · RadixAttention",
+  "2312.07104"
+ ],
+ "quant": [
+  "SmoothQuant",
+  "2211.10438"
+ ],
+ "eval": [
+  "Demystifying Evals for AI Agents · Anthropic",
+  "https://www.anthropic.com/research/demystifying-evals-for-ai-agents"
+ ],
+ "tail": [
+  "The Tail at Scale · Google Research",
+  "https://research.google/pubs/the-tail-at-scale/"
+ ],
+ "idem": [
+  "Making Retries Safe with Idempotent APIs · AWS",
+  "https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/"
+ ],
+ "load": [
+  "Google SRE · Handling Overload",
+  "https://sre.google/sre-book/handling-overload/"
+ ],
+ "sse": [
+  "MDN · Server-sent Events",
+  "https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events"
+ ]
+};
 const sources=[
  {
   "k": "g2",
@@ -728,14 +1609,14 @@ function notice(msg){$('#announce').textContent=msg;clearTimeout(timer);timer=se
 function match(c){
  const query=input.value.trim().toLowerCase();
  return (!tab||tab===1&&fav(c.id)||tab===2&&mark(c.id)==='again'||tab===3&&mark(c.id)==='known')&&
- (!query||[c.topic,c.q,c.answer,c.x,c.y,c.follow,c.reply,...c.refs.map(k=>src[k].title)].join(' ').toLowerCase().includes(query))
+ (!query||[c.topic,c.q,notes[c.id-1].title,c.answer,c.x,c.y,c.follow,c.reply,...c.refs.map(k=>src[k].title)].join(' ').toLowerCase().includes(query))
 }
 function controls(){
  document.body.classList.toggle('dark',saved.night);
  const known=cards.filter(c=>mark(c.id)==='known').length;
  $('#progress').innerHTML=`<div class="between progressText"><span>已掌握</span><b>${known} / ${cards.length}</b></div><div class="meter"><div style="width:${known/cards.length*100}%"></div></div>`;
  $('nav').innerHTML=['全部题目','收藏','待复习','已掌握'].map((s,i)=>`<button data-a="tab:${i}" class="${tab===i?'sel':''}" aria-pressed="${tab===i}">${ico(['grid','star','review','done'][i],16,i===tab?'orange':'')}${s}${i===1||i===2?'<small>'+(i===1?saved.favs.length:cards.filter(c=>mark(c.id)==='again').length)+'</small>':''}</button>`).join('');
- $('#utility').innerHTML=`<button class="quiet" data-a="sources">${ico('book')}题源说明</button>`+mini('theme',saved.night?'浅色外观':'深色外观',saved.night?'sun':'moon');
+ $('#utility').innerHTML=`<a class="reading-link" href="#book">${ico('book',16)}章节讲解</a><button class="quiet" data-a="sources">题源说明</button>`+mini('theme',saved.night?'浅色外观':'深色外观',saved.night?'sun':'moon');
  const pool=cards.filter(match);
  $('.tabs').innerHTML=cats.map((t,i)=>`<button data-a="cat:${i}" aria-pressed="${cat===i}" class="${cat===i?'sel':''}">${t}<span>${pool.filter(c=>!i||c.topic===t).length}</span></button>`).join('');
  $('.tools').innerHTML=`<div class="switch flex"><button data-a="mode:0" class="${!saved.test?'sel':''}">速记</button><button data-a="mode:1" class="${saved.test?'sel':''}">自测</button></div><button class="btn phone" data-a="drawer">${ico('list')}选题</button><button class="btn" data-a="shuffle" ${items.length<2?'disabled':''}>${ico('shuffle')}随机一题</button>`;
@@ -748,13 +1629,16 @@ function list(scroll){
 function detail(){
  const idx=items.findIndex(c=>c.id===active),c=items[idx];
  if(!c){$('#card').innerHTML=`<div class="empty">${ico('book',32)}${input.value||cat?'当前条件下没有匹配的题目':tab===1?'点击题目右上角的星标，即可在这里集中复习。':tab===2?'待复习已清空，去试一道新题吧。':'答完后点「已掌握」，就能在这里找到它。'}<button class="btn core" data-a="home">回到全部题目</button></div>`;return}
- const a=mark(c.id),star=fav(c.id);
+ const a=mark(c.id),star=fav(c.id),note=notes[c.id-1];
  $('#card').innerHTML=`<div class="content"><div class="between"><div class="eyebrow"><span class="topic">${c.topic}</span><button data-a="cite" class="frequency" aria-label="查看本题的 ${c.refs.length} 篇面经来源">${ico('flame',15,'',true)}${c.refs.length} 篇提及</button><span>${pad(idx+1)} / ${items.length}</span></div>
  <div class="flex">${mini('share','复制题目链接','link')}${mini('star',star?'取消收藏':'收藏本题','star',star)}</div></div>
  <h2>${c.q}</h2>
  ${show?`<div class="answer"><div class="label">${ico('bolt',17,'',true)}30 秒回答</div><p>${c.answer}</p></div>
  <div class="points"><div class="label">${ico('pin',18)}得分点</div><div class="point"><span>1</span><div>${c.x}</div></div><div class="point"><span>2</span><div>${c.y}</div></div></div>
- <details><summary><span class="tag">追问</span>${c.follow}${ico('down',18)}</summary><p>${c.reply}</p></details>`:`<div class="cover">${ico('eye',28)}<strong>先试着用自己的话回答</strong><button class="btn core" data-a="reveal">查看答案</button><span class="hidemob">按空格键也可以揭晓</span></div>`}
+ <div class="instant"><span>例子</span><div>${note.example}</div></div>
+ <details open><summary><span class="tag">追问</span>${c.follow}${ico('down',18)}</summary><p>${c.reply}</p></details>`:`<div class="cover">${ico('eye',28)}<strong>先试着用自己的话回答</strong><button class="btn core" data-a="reveal">查看答案</button><span class="hidemob">按空格键也可以揭晓</span></div>`}
+ <a class="learn" href="${pathOf(note)}"><div>${ico('book',17)}<strong>详细讲解</strong><span>${sectionNo(note)}　${note.title}</span></div>${ico('right')}</a>
+ ${show?`<div class="related"><b>关联题</b>${neighbors(note).map(q=>`<a href="#q${q.id}">${q.q}</a>`).join('')}</div>`:''}
  </div><footer class="between"><button data-a="prev" aria-label="上一题" ${idx===0?'disabled':''} class="btn move">${ico('left')}<span>上一题</span></button><div class="flex">
  <button data-a="again" aria-pressed="${a==='again'}" class="btn mark again ${a==='again'?'active':''}">${ico('review')}待复习</button>
  <button data-a="known" aria-pressed="${a==='known'}" class="btn mark known ${a==='known'?'active':''}">${ico('check')}已掌握</button></div>
@@ -767,7 +1651,7 @@ function render(reset=false,scroll=true){
  if(byFreq)items.sort((a,b)=>b.refs.length-a.refs.length||a.id-b.id);
  if(reset||!items.some(c=>c.id===active))active=items[0]?.id||0;
  if(active!==previous||reset)show=!saved.test;
- if(active){saved.last=active;try{history.replaceState(null,'','#q'+active)}catch{}}
+ if(active){saved.last=active;try{history.replaceState(history.state,'','#q'+active)}catch{}}
  save();controls();list(scroll);detail()
 }
 function drawer(open){$('aside').classList.toggle('active',open);document.body.classList.toggle('listing',open);if(open)list(true)}
@@ -789,6 +1673,10 @@ function act(v){
  if(a==='sources'||a==='cite')return sourceView(a==='cite');
  if(a==='drawer')return drawer(!$('aside').classList.contains('active'));
  if(a==='theme'){saved.night=!saved.night;save();return controls()}
+ if(a==='back'){return restoreQuestion()}
+ if(a==='copy-section'){const url='https://swyoung-dd.github.io/learning-notes/interview/'+location.hash;
+ if(navigator.clipboard)navigator.clipboard.writeText(url).then(()=>notice('讲解链接已复制')).catch(()=>prompt('复制讲解链接',url));else prompt('复制讲解链接',url);return}
+ if(a==='home'||a==='tab')exitReader();
  if(a==='home'||a==='tab'){cat=0;tab=n||0;input.value='';drawer(false);$('.tabs').scrollLeft=0;return render(true)}
  if(a==='cat'){cat=n;render(true);$('.tabs .sel').scrollIntoView({block:'nearest',inline:'nearest'});return}
  if(a==='sort'){byFreq=!byFreq;return render(true)}
@@ -812,15 +1700,170 @@ document.addEventListener('click',e=>{const btn=e.target.closest('[data-a]');if(
 input.addEventListener('input',()=>{render(true);$('#list').scrollTop=0});
 document.addEventListener('keydown',e=>{
  if(dialog.open||e.ctrlKey||e.metaKey||e.altKey||e.isComposing)return;
- if(e.key==='Escape'){input.blur();drawer(false);return}
+ if(e.key==='Escape'){if(reading)return restoreQuestion();input.blur();drawer(false);return}
+ if(reading)return;
  if(e.target===input)return;
  if(e.key==='/'){e.preventDefault();if(innerWidth<761)drawer(true);input.focus();return}
  if(e.key===' '&&e.target.closest('button,summary,a'))return;
  const a=({ArrowLeft:'prev',ArrowRight:'next',s:'star',' ':'reveal'})[e.key];if(a){e.preventDefault();act(a)}
 });
-window.addEventListener('hashchange',()=>{const id=Number(location.hash.slice(2));if(cards.some(c=>c.id===id)){tab=cat=0;input.value='';select(id)}});
+
 window.addEventListener('resize',()=>{if(innerWidth>760&&document.body.classList.contains('listing'))drawer(false)});
 $('#glass').innerHTML=ico('search');$('#summary').innerHTML=`${cards.length} 道高频题 · ${sources.length} 篇面经<span> · 2026 秋招与社招</span>`;
-render(!location.hash&&!saved.last);
+
+
+const guidePath=i=>'#read/'+chapters[i].slug;
+function openGuide(i){
+ if(!reading)origin=active||saved.last||chapters[i].start;
+ drawer(false);reading=true;$('main').hidden=true;reader.hidden=false;
+ document.body.classList.add('reading');document.body.classList.toggle('dark',saved.night);
+ const g=guides[i],ch=chapters[i],n=notes[ch.start-1],previous=notes[ch.start-2];
+ document.title=g.title+' · FlashQ';
+ reader.innerHTML=`<div class="between reader-top"><button data-a="back">${ico('left')}返回原题</button><span class="crumb">第 ${pad(i+1)} 章 · ${ch.title}</span><div class="flex"><a href="#book">${ico('list')}全部章节</a>${mini('copy-section','复制讲解链接','link')}</div></div>
+ <div class="library">${sidebar(i,0)}
+ <article class="paper box"><div class="kicker">第 ${pad(i+1)} 章　/　导读</div><h1>${g.title}</h1>
+ <p class="lead">${g.case}</p><p>${g.intro}</p>${flow(ch)}
+ ${g.parts.map(([heading,body],j)=>`<h3><small>${pad(j+1)}</small>${heading}</h3><p>${body}</p>`).join('')}
+ <details><summary><span class="tag">复述检查</span>${g.check}${ico('down',17)}</summary><p>${g.answer}</p></details>
+ <div class="reading-foot between"><b>本章考点</b><a href="#book">全部章节</a></div>
+ <div class="inside-links">${entries(i)}</div>
+ <div class="turn between">${previous?`<a href="${pathOf(previous)}">${ico('left')}${previous.title}</a>`:'<a href="#book">目录</a>'}<a href="${pathOf(n)}">${n.title}${ico('right')}</a></div>
+ </article></div>`;
+ window.scrollTo(0,0)
+}
+function sidebar(index,id){
+ return `<div class="contents box"><h3><a href="#book">${ico('book')}章节目录</a></h3>${chapters.map((g,i)=>`<details ${i===index?'open':''}><summary><span>${pad(i+1)}</span>${cats[i+1]}${ico('down',15)}</summary><a href="${guidePath(i)}" class="entry ${id===0&&i===index?'curr':''}"><span>导读</span>${guides[i].title}</a>${entries(i,id)}</details>`).join('')}</div>`
+}
+
+// 题号永久关联知识点，显示顺序由筛选结果决定。
+const sectionNo=n=>pad(n.ch+1)+'.'+pad(n.id-chapters[n.ch].start+1);
+const pathOf=n=>'#read/'+chapters[n.ch].slug+'/'+n.slug;
+
+function neighbors(note){
+ const ids=[[2,7],[4,10],[9,18],[2,40],[6,10],[5,9],[1,8],[7,39],[3,35],[5,40],[12,15],[11,16],[14,17],[13,16],[16,18],[15,38],[13,14],[15,38],[20,25],[19,21],[20,33],[19,25],[19,27],[21,41],[22,33],[27,37],[28,29],[30,32],[27,28],[28,31],[30,38],[28,29],[21,34],[33,36],[33,39],[34,41],[26,33],[16,43],[36,42],[2,10],[36,39],[39,41],[16,38]];
+ return ids[note.id-1].map(id=>cards[id-1])
+}
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const examples={
+ 1:'可枚举分支 → 程序路由\n需要读新证据再决定 → 有预算的模型循环\n发布或写入 → 独立校验与确认',
+ 2:'while budget > 0 and not cancelled:\n    action = model(state)\n    if action.is_final: return verify(action, state)\n    budget -= 1\n    result = checked_call(action, timeout=deadline)\n    state.record(action.id, result)\nreturn incomplete(state)',
+ 3:'常住地    南京　长期有效，直到用户更正\n临时地点  成都　本周有效，不能覆盖常住地\n查询顺序  当前明确要求 → 有效临时信息 → 长期偏好',
+ 4:'计划 → 执行 → 保存变更 → 验证产物\n中断后 → 读取版本和变更 → 核对已完成步骤 → 继续',
+ 5:'客户端 tools/list → 工具定义 → 模型工具声明\n模型调用提议 → 宿主校验 → MCP tools/call\n服务响应 → 关联原调用 → 模型继续判断',
+ 6:'Skill  什么时候需要整理，先检查哪些条件\nTool   read_columns(file_id)\nCLI    table inspect --columns example.csv（示意）',
+ 7:'调整前  到站 → 博物馆 → 返程\n新证据  场馆闭馆\n调整后  保留到站 → 查替代场馆 → 重新核对返程',
+ 9:'历史可用量 = 窗口总量 − 输出预留 − 工具预留 − 固定说明',
+ 10:'结构检查通过 → 验证 start < end → 验证当前权限\n→ 提交并检查写入结果 → 返回可核对的记录 ID',
+ 11:'查询结果必须满足  chunk.version = active_version\n答案引用应保留  文档 ID / 版本 / 章节 / 原文位置',
+ 12:'命中小块  第 3 行 · 语言课程 · 120\n补充依据  表头 · 元 / 学期　脚注 · 开课前可退\n回答输出  120 元 / 学期，开课前可退',
+ 14:'十万段文本 → 向量召回 50 段 → 联合打分 → 5 段证据',
+ 15:'原文存在？ → 候选命中？ → 进入最终提示？ → 引用正确？',
+ 16:'Hit@K = 1[前 K 条至少命中一条]\nRecall@K = 命中的相关文档数 / 全部相关文档数\nMRR = mean(1 / 首次命中名次)，未命中按 0 计',
+ 17:'近邻召回率 = |近似 Top-K ∩ 精确 Top-K| / K',
+ 18:'原文「周六面向预约读者开放」\n周六开放 ✓　周日开放 ？　免预约入馆 ✗',
+ 19:'Attention(Q,K,V) = softmax(QKᵀ / √dₖ + mask) V\nVar(q · k) ≈ dₖ　→　Var((q · k)/√dₖ) ≈ 1',
+ 20:'B, T, D = x.shape\nd = D // H\ndef split(z):\n    return z.reshape(B,T,H,d).transpose(1,2)\nq,k,v = [split(layer(x)) for layer in (Wq,Wk,Wv)]\ns = q @ k.transpose(-2,-1) / d**0.5\nmask = torch.ones(T,T,device=x.device,dtype=torch.bool).triu(1)\na = s.masked_fill(mask, -torch.inf).softmax(dim=-1)\ny = Wo((a @ v).transpose(1,2).reshape(B,T,D))',
+ 21:'查询头 32 个时，KV 头数与相对缓存占用\nMHA    32    100%\nGQA     8     25%\nMQA     1      3.125%',
+ 22:'R(φ) · (a,b) = (a cosφ − b sinφ, a sinφ + b cosφ)\n(Rₘq)ᵀ(Rₙk) = qᵀRₙ₋ₘk',
+ 23:'pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T)\n候选概率  0.55 → 0.25 → 0.15 → 0.05\n累计概率  0.55 → 0.80 → 0.95 → 1.00',
+ 24:'示例：8 个专家，每个词选择 2 个\n100 个词 × 2 个专家 / 8 个专家 = 平均每位 25 次',
+ 25:'全注意力：T × T 个位置对\n固定窗口：最多 T × w 个位置对\n分块精确计算：避免将完整中间矩阵写回显存，保留全局连接',
+ 26:'y = Wx + (α / r) B(Ax)\n原参数量 = m × n　　可训练增量 = r × (m + n)',
+ 27:'示范 → 提高参考输出概率 → 自主采样 → 执行测试 → 反馈',
+ 28:'组内相对优势 Aᵢ ≈ (rᵢ − mean(r)) / (std(r) + ε)',
+ 29:'s(y) = log π(y given x) − log πref(y given x)\nΔ = s(优选) − s(落选)\nL = −log σ(βΔ) = log(1 + exp(−βΔ))',
+ 30:'P(组内有正有负) = 1 − pᴳ − (1 − p)ᴳ',
+ 31:'先检查事实是否成立 → 再评覆盖与简洁 → 独立样本盲评',
+ 32:'KL(p ‖ q) = Σᵢ pᵢ ln(pᵢ / qᵢ)\n简化目标 = 期望奖励 − β × KL(当前策略 ‖ 参考策略)',
+ 33:'KV 字节数 = 2 × 层数 × 活跃 token 总数\n           × KV 头数 × 头维度 × 元素字节数',
+ 34:'块数 = ceil(序列长度 / 块容量)\n尾部空位 = 块数 × 块容量 − 序列长度',
+ 35:'完整复用量 = floor(共同前缀长度 / 块容量) × 块容量',
+ 36:'轮次     1 2 3 4 5 6 7 8\n槽一     A A C C C · · ·\n槽二     B B B B B B B B',
+ 37:'q = clip(round(x / scale), −7, 7)\n近似值 = q × scale',
+ 38:'至少一次成功 = 1 − (1 − p)³\n三次全部成功 = p³　（独立同分布假设）',
+ 39:'总耗时 = 排队 + 首轮模型 + max(分支 A, 分支 B) + 生成',
+ 40:'已完成 → 返回原结果\n执行中 → 等待或查询\n确认未执行 → 用原幂等键重试\n结果未知且无去重保障 → 人工核对',
+ 41:'平均在途数 L = 稳态吞吐率 λ × 平均停留时间 W',
+ 42:'0.0s 发起 → 0.2s 接收通知 → 1.5s 首句 → 6.0s 完成',
+ 43:'净提升 = (修好题数 − 回退题数) / 全部题数'
+};
+const labs={
+ 8:['并行后的汇总耗时（秒）',0,12,1,3,v=>'并行共 '+(4+v)+' 秒，串行 12 秒。'+(v<8?'并行节省 '+(8-v)+' 秒。':v===8?'刚好持平。':'并行反而慢 '+(v-8)+' 秒。')],
+ 13:['RRF 平滑常数',0,100,1,60,v=>{let a=1/(1+v),c=1/(2+v);return 'A '+a.toFixed(5)+'　B '+(a+c).toFixed(5)+'　C '+c.toFixed(5)+'　·　B 两路均命中'}],
+ 19:['头维度 dₖ（点积固定为 8 和 0）',4,256,4,64,v=>'缩放后分数差 '+(8/Math.sqrt(v)).toFixed(3)+'　·　第一项权重 '+(100/(1+Math.exp(-8/Math.sqrt(v)))).toFixed(2)+'%'],
+ 26:['4096 × 4096 矩阵的秩 r',1,128,1,8,v=>'可训练参数 '+(8192*v).toLocaleString('zh-CN')+'，占原投影层 '+(100*v/2048).toFixed(2)+'%'],
+ 30:['组大小 G（p = 0.5）',1,16,1,4,v=>'有对照的概率 '+(100*(1-2*.5**v)).toFixed(3)+'%　·　64 条预算可组成 '+Math.floor(64/v)+' 个完整组'],
+ 33:['每条序列的 token 数',512,32768,512,4096,v=>'单条 '+v/8+' MiB　·　8 条并发 '+(v/1024).toFixed(2)+' GiB，其他参数同上'],
+ 34:['序列长度（每块 16 个 token）',1,96,1,33,v=>'分配 '+Math.ceil(v/16)+' 块　·　尾部空位 '+(Math.ceil(v/16)*16-v)+' 个'],
+ 38:['单次独立成功率（%）',0,100,1,80,v=>'至少成功一次 '+((1-(1-v/100)**3)*100).toFixed(1)+'%　·　三次都成功 '+(v**3/10000).toFixed(1)+'%'],
+ 39:['分支 A 耗时（毫秒），分支 B 固定 900',0,1800,50,300,v=>'请求耗时 '+(1100+Math.max(v,900))+' ms　·　'+(v<900?'分支 B 更慢':v===900?'两条路径一样长':'分支 A 更慢')],
+ 43:['回退题数（修好 14 题，旧版 71 题正确）',0,50,1,6,v=>'新正确率 '+(85-v)+'%　·　变动 '+(v<14?'+':'')+(14-v)+' 个百分点']
+};
+let reading=false,origin=0;
+const reader=$('#reader');
+function exercise(n){
+ const item=labs[n.id];if(!item)return '';
+ const [label,min,max,step,value,calc]=item;
+ return `<div class="math"><label><span>${label}　<b id="currentVal">${value}</b></span><input type="range" min="${min}" max="${max}" step="${step}" value="${value}"></label><output>${calc(value)}</output></div>`
+}
+function flow(ch){return '<div class="flow">'+ch.flow.split('→').map(x=>'<b>'+x+'</b>').join(' → ')+'</div>'}
+function entries(i,current){
+ return notes.filter(n=>n.ch===i).map(n=>`<a href="${pathOf(n)}" class="entry ${current===n.id?'curr':''}" ${current===n.id?'aria-current="page"':''}><span>${sectionNo(n)}</span>${n.title}</a>`).join('')
+}
+function exitReader(){
+ reading=false;reader.hidden=true;$('main').hidden=false;document.body.classList.remove('reading');
+ document.title='AI 面试速刷 · FlashQ'
+}
+function restoreQuestion(){const id=origin||active||1;if(location.hash!=='#q'+id)location.hash='q'+id;else route()}
+function openReader(note){
+ if(!reading)origin=active||note?.id||saved.last||1;
+ reading=true;drawer(false);$('main').hidden=true;reader.hidden=false;
+ document.body.classList.add('reading');document.body.classList.toggle('dark',saved.night);
+ const back=`<div class="between reader-top"><button data-a="back">${ico('left')}返回原题</button><span class="crumb">${note?'第 '+pad(note.ch+1)+' 章 · '+chapters[note.ch].title:'6 章 · 43 个考点'}</span><div class="flex">${note?'<a href="#book">'+ico('list')+'全部章节</a>':''}${mini('copy-section','复制讲解链接','link')}</div></div>`;
+ if(!note){
+  document.title='章节讲解 · FlashQ';
+  reader.innerHTML=back+`<h1 class="book-title">章节讲解</h1><p class="index-intro">按知识点查阅，或从每章第一节顺序阅读。每节都有例子和对应的面试题。</p><div class="book-grid">${chapters.map((ch,i)=>`<section class="box chapter"><h2><a href="${guidePath(i)}"><span class="kicker">${pad(i+1)}</span>${ch.title}</a></h2><p>${ch.lead}</p>${flow(ch)}<a class="guide-link" href="${guidePath(i)}">导读 · ${guides[i].title}${ico("right",14)}</a>${entries(i)}</section>`).join('')}</div>`;
+ }else{
+  const c=cards[note.id-1],ch=chapters[note.ch],prev=notes[note.id-2],next=notes[note.id];
+  const [name,source]=references[note.ref],url=source.startsWith('https')?source:'https://arxiv.org/abs/'+source;
+  document.title=note.title+' · FlashQ';
+  reader.innerHTML=back+`<div class="library">${sidebar(note.ch,note.id)}
+  <article class="paper box"><div class="between"><span class="kicker">${sectionNo(note)}　${c.topic}</span><a href="${guidePath(note.ch)}">本章导读 ${ico('right',15)}</a></div>
+  <h1>${note.title}</h1><p class="lead">${note.tip}</p>
+  ${note.id===ch.start?flow(ch):''}
+  <h3><small>01</small>原理</h3><p>${note.why}</p>
+  ${examples[note.id]?'<pre><code>'+escapeText(examples[note.id])+'</code></pre>':''}
+  <h3><small>02</small>具体例子</h3><p>${note.example}</p>${exercise(note)}
+  <h3><small>03</small>适用边界与验证</h3><p>${note.limit}</p>
+  <details><summary><span class="tag">复述检查</span>${c.q}${ico('down',17)}</summary><p>${c.answer}</p><p><b>${c.follow}</b> ${c.reply}</p></details>
+  <div class="reading-foot between"><a href="#q${c.id}">${ico('pin')}练习对应题</a><a href="${url}" rel="noopener noreferrer" target="_blank">延伸阅读 · ${name} ${ico('open',15)}</a></div>
+  <div class="turn between">${note.id===ch.start?`<a href="${guidePath(note.ch)}">${ico('left')}本章导读</a>`:prev?`<a href="${pathOf(prev)}">${ico('left')} ${prev.title}</a>`:'<a href="#book">目录</a>'}
+  ${next&&next.ch!==note.ch?`<a href="${guidePath(next.ch)}">下一章 · ${cats[next.ch+1]}${ico('right')}</a>`:next?`<a href="${pathOf(next)}">${next.title} ${ico('right')}</a>`:'<a href="#book">返回目录</a>'}</div></article></div>`;
+  const slider=$('.math input');if(slider)slider.oninput=()=>{$('#currentVal').textContent=slider.value;$('.math output').textContent=labs[note.id][5](+slider.value)};
+  const menu=$('.contents'),entry=$('.entry.curr');
+  if(entry&&menu.clientHeight)menu.scrollTop=Math.max(0,entry.offsetTop-menu.clientHeight/2)
+ }
+ window.scrollTo(0,0)
+}
+function route(){
+ const hash=location.hash;
+ if(hash==='#book'||hash.startsWith('#read/')){
+  const guide=chapters.findIndex((_,i)=>guidePath(i)===hash);
+  if(guide>=0){controls();openGuide(guide);return}
+  const n=notes.find(n=>pathOf(n)===hash);
+  if(!reading&&!items.length)active=n?.id||saved.last||1;
+  controls();openReader(n);return
+ }
+ const id=Number(hash.match(/^#q(\d+)$/)?.[1]);
+ const restore=reading&&id===active;
+ exitReader();
+ if(cards.some(c=>c.id===id)){
+  if(!match(cards[id-1])||(cat&&cards[id-1].topic!==cats[cat])){tab=cat=0;input.value=''}
+  if(restore)render();else select(id);
+ }else render(!saved.last);
+ window.scrollTo(0,0)
+}
+window.addEventListener('hashchange',route);
+route();
 
 </script></body></html>
