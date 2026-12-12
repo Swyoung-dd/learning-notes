@@ -10,3 +10,6 @@
 **/.*
 *.private.md
 !/.gitignore
+
+# 独立的公开互动课程
+!/index.html

@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>图解智能体 · Agent Atlas</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f6f3eb;--paper:#fffdf7;--ink:#242722;--sub:#65685f;--line:#d6d4c8;--lime:#c5ed85;--wash:#edf5dc;--soft:#f2efe7;--shadow:0 3px 0 #4f402610;--mono:"SFMono-Regular",Consolas,monospace}
+body{margin:0;color:var(--ink);background:var(--bg);font:16px/1.7 "PingFang SC","Noto Sans CJK SC","Microsoft YaHei",sans-serif}
+body.dark{--bg:#1e211f;--paper:#282c28;--ink:#f6f4e8;--sub:#c1c5b6;--line:#494e46;--soft:#353a34;--wash:#36452d}
+button,input{color:inherit;font:inherit}button,a{touch-action:manipulation}button{cursor:pointer;background:none;border:none;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;font-weight:600;border-radius:9px;transition:background .16s,transform .16s}button:hover{background:var(--soft)}button:active{transform:translateY(1px)}button:disabled{opacity:.38;cursor:default}button:focus-visible,a:focus-visible{outline:3px solid #599f91;outline-offset:3px}
+svg{display:block;flex:none}a{color:inherit;text-underline-offset:4px}h1,h2,h3,p{margin:0}
+header{background:var(--paper);border-bottom:1px solid var(--line)}
+nav,main{width:min(1480px,95%);margin:auto}nav,.row,.apart,.pills,.actions,.controls{display:flex;align-items:center;gap:12px}.apart{justify-content:space-between}nav{height:68px}
+.brand{font-size:20px;letter-spacing:-.6px;margin-right:10px;gap:10px;font-weight:800}.brand i{font-style:normal;background:linear-gradient(transparent 63%,#b0d77e88 63%)}
+.icon{width:37px;height:37px;border:1px solid var(--line);background:var(--paper);flex:none}
+.navbutton{height:38px;padding:0 13px;border:1px solid var(--line)}
+.search{margin-left:auto;color:var(--sub);background:var(--soft);min-width:192px;justify-content:start;font-weight:500}
+kbd{font:12px var(--mono);color:var(--sub);background:var(--paper);border:1px solid var(--line);border-bottom-width:2px;padding:2px 5px;border-radius:5px;margin-left:auto}
+main{display:grid;grid-template-columns:minmax(0,1.94fr) minmax(350px,1fr);gap:19px;padding:24px 0}
+.panel{border:1px solid var(--line);background:var(--paper);box-shadow:var(--shadow);border-radius:18px;min-width:0}
+.left{padding:24px;display:flex;flex-direction:column}
+.over{color:var(--sub);font-size:13px;font-weight:600;letter-spacing:.035em}
+.mono,.num{font-family:var(--mono);font-variant-numeric:tabular-nums}
+h1{font-size:clamp(25px,2.34vw,37px);letter-spacing:-.04em;line-height:1.32;margin:11px 0 6px}
+.sub{font-size:15px;color:var(--sub);line-height:1.65}.pills{gap:6px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:2px 9px;font-size:12px;font-weight:600;border:1px solid #383932;border-radius:20px;color:#252823;white-space:nowrap;line-height:1.6}
+.stage{position:relative;flex:1;background:#fbf8ef;border-radius:12px;border:1px solid #e2dfd2;overflow:hidden;margin-top:18px;color:#292c26;display:flex;flex-direction:column;justify-content:center}
+.dark .stage{background:#efece1}
+.world{width:100%;margin:auto;max-height:570px}
+.meters{display:flex;gap:6px;flex-wrap:wrap;padding:13px 13px 0}
+.meter{background:#fffef9;border:1px solid #dedacf;border-radius:8px;line-height:1.55;font-size:12px;padding:5px 11px;color:#69695e;min-width:86px}
+.meter b{display:block;color:#282a26;font-size:14px}
+.meter b:before,.dot{content:"";width:8px;height:8px;margin-right:6px;display:inline-block;border:1px solid #393a32;background:var(--d);border-radius:10px}
+.controls{justify-content:space-between;font-size:12px;padding:0 13px 13px;color:#56594e}.controls .row{gap:6px}.controls button{background:#fffdf7;color:#252823;border-color:#948f84;width:32px;height:32px}
+.track{display:flex;margin-top:17px;position:relative}.track:before{content:"";height:2px;position:absolute;left:var(--end);right:var(--end);top:14px;background:var(--line)}
+.track button{flex:1;z-index:1;flex-direction:column;gap:6px;font-size:12px;color:var(--sub);font-weight:500;min-width:0}
+.num{display:grid;place-items:center;width:29px;height:29px;background:var(--paper);border:1.3px solid var(--line);border-radius:50%;font-weight:600}
+.track .past .num{background:var(--wash);border-color:#91a96c}
+.track .now .num{background:var(--lime);border:1.6px solid #252823;box-shadow:1px 2px #252823;color:#212520}
+.track .now{color:var(--ink);font-weight:700}
+.right{display:flex;flex-direction:column;padding:26px}.right h2{font-size:clamp(23px,1.85vw,30px);line-height:1.4;letter-spacing:-.035em;margin:23px 0 14px}
+.right p{font-size:16px;line-height:1.9;white-space:pre-line}
+.bar{height:5px;border-radius:9px;background:var(--soft);margin-top:15px}.bar div{height:100%;border-radius:9px;background:#9bc460}
+.idea{background:var(--wash);border:1px solid #91a77070;border-radius:12px;margin:22px 0 0;padding:15px 16px}.idea .row{gap:7px;font-weight:700;font-size:14px}.idea p{font-size:15px;margin-top:6px;line-height:1.75}
+.under{margin-top:auto;padding-top:25px}
+.actions{gap:10px}.btn{border:1.4px solid var(--ink);min-height:45px;padding:9px 14px;box-shadow:1.5px 2px var(--ink);border-radius:9px}
+.primary,.primary:hover{background:var(--lime);color:#21231f;flex:1;justify-content:space-between;border-color:#272922;box-shadow:1.5px 2px #272922}
+.primary:hover{filter:brightness(1.04)}
+.foot{text-align:center;font-size:12px;color:var(--sub);padding-top:17px}
+.more{border-top:1px solid var(--line);padding:15px 0 20px;margin-top:24px;display:flex;gap:12px;flex-wrap:wrap}.more button,.more a{font-size:13px;font-weight:500;display:inline-flex;align-items:center;gap:6px;color:var(--sub);text-decoration:none}
+.more a:hover,.more button:hover{text-decoration:underline}
+.choice{display:flex;justify-content:flex-start;text-align:left;width:100%;padding:10px 12px;background:var(--paper);border:1px solid var(--line);margin-top:10px;line-height:1.6}
+.choice.yes{background:var(--wash);border-color:#90b05e}.choice.no{border-color:#e58970;background:#f496761e}
+dialog{width:min(92%,735px);max-height:86dvh;background:var(--paper);color:var(--ink);padding:0;border:1px solid var(--line);border-radius:17px;overscroll-behavior:contain}
+dialog::backdrop{background:#10170f70;backdrop-filter:blur(3px)}
+dialog>div{padding:20px 24px}dialog .top{position:sticky;top:0;background:var(--paper);border-bottom:1px solid var(--line);padding:14px 24px;z-index:1}dialog h2{font-size:21px}dialog input{border:1px solid var(--line);padding:10px 12px;background:var(--soft);border-radius:9px;width:100%;margin-bottom:13px}
+.item{width:100%;justify-content:flex-start;text-align:left;padding:11px;border-bottom:1px solid var(--line);border-radius:4px;line-height:1.55}
+.item small{margin-left:auto;color:var(--sub);font-weight:400}.item.active{background:var(--wash)}
+summary{cursor:pointer;font-weight:600;padding:12px 0}article{overflow-wrap:anywhere;line-height:1.85}article :is(h2,h3,p,ul,ol,pre,table){margin:16px 0}article a{text-decoration:underline}article h1{font-size:25px}article h2{font-size:19px}
+article table{font-size:14px;border-collapse:collapse;width:100%}article td,article th{border:1px solid var(--line);padding:7px;vertical-align:top}article tr:nth-child(odd),article pre{background:var(--soft)}article pre{white-space:pre-wrap;padding:12px;font-size:13px;overflow-wrap:anywhere}article img{max-width:100%}article blockquote{border-left:3px solid #9bc460;padding-left:16px;margin:15px 0}
+.float{animation:bob 3s ease-in-out infinite}.pulse{animation:pulse 2.7s ease-in-out infinite}.bead{animation:travel 2.35s ease-in-out infinite}
+@keyframes travel{0%{offset-distance:0%;opacity:0}20%,80%{opacity:1}100%{offset-distance:100%;opacity:0}}@keyframes bob{50%{transform:translateY(-4px)}}@keyframes pulse{50%{opacity:.64}}
+.halt *{animation-play-state:paused!important}
+@media(max-width:1050px){.left,.right{padding:18px}main{gap:13px}nav{gap:8px}.search{min-width:auto}.search kbd{display:none}.meter{min-width:auto}.track button{font-size:11px}}
+@media(max-width:900px){main{grid-template-columns:1fr;max-width:740px;padding:14px 0}.stage{margin-top:12px}.world{max-height:392px}.right h2{margin:14px 0 8px}.under{padding-top:15px}.foot{display:none}.more{margin-top:15px;padding:12px 0}.idea{margin-top:14px}.right p{line-height:1.72}.brand{margin:0}.navbutton{padding:0 9px}.search span{display:none}}
+@media(max-width:580px){nav{height:56px;gap:6px}.brand{font-size:16px;gap:5px}.brand svg{width:28px}.navbutton,.icon{height:32px;min-width:32px;width:auto;padding:0 6px;font-size:12px;gap:4px}.navbutton span,.brand i{display:none}main{padding:9px 0;gap:10px}.left,.right{padding:14px}.panel{border-radius:14px}.over{font-size:11px}.tag{font-size:10px;padding:1px 6px}.pills{gap:4px}.pills :first-child.tag{display:none}h1{font-size:23px;margin:7px 0 5px}.sub{font-size:13px;line-height:1.5}.stage{margin:10px -5px 0}.meters{padding:6px 6px 0;gap:4px}.meter{font-size:10px;display:flex;align-items:center;gap:4px;padding:3px 6px}.meter b{font-size:11px}.meter b:before{display:none}.controls{padding:0 7px 6px;font-size:10px}.controls button{width:27px;height:27px}.track{margin:11px -4px 0}.track button{font-size:10px;gap:4px}.num{width:23px;height:23px}.track:before{top:11px}.right p,.idea p{font-size:15px}.right h2{font-size:21px}.btn{padding:7px 10px}.idea{padding:12px}.bar{margin-top:10px}.world text{font-size:21px}.world .wide{font-size:14px}.more{gap:9px}.controls .row{gap:4px}dialog>div,dialog .top{padding:14px}dialog h2{font-size:18px}article table{font-size:12px}article td{padding:4px}.item small{display:none}}
+
+nav button{white-space:nowrap;flex:none}
+@media(min-width:901px){.world{max-height:clamp(310px,calc(100dvh - 450px),540px)}}
+@media(max-width:900px){.search{width:35px;min-width:0;justify-content:center;padding:0}.brand{font-size:17px}}
+@media(max-width:580px){.brand{font-size:15px;max-width:126px}.search{width:32px;min-width:0;padding:0}.navbutton{flex:none}.controls{flex-wrap:wrap}.over{min-width:0}.pills{flex-shrink:0}.stage{min-width:0}.world text{font-size:19px}.world text.wide{font-size:13px}.actions{gap:7px}.btn{font-size:13px}.right{padding-bottom:16px}}
+@media(max-width:360px){.brand svg{display:none}.brand{font-size:14px}.pills .tag:nth-child(2){display:none}.navbutton{font-size:11px}.track button{font-size:9px}}
+
+.sim{display:flex;gap:12px;background:var(--soft);margin-top:17px;padding:12px 16px;text-align:left;border:1px solid var(--line);line-height:1.6;font-weight:400;font-size:14px}.sim span{flex:1}.sim:hover{border-color:var(--sub)}.simulation label{display:block;font-weight:600;margin-top:19px}.simulation output{float:right;font-family:var(--mono)}.simulation input{accent-color:#609432;padding:0;cursor:pointer}
+@media(max-width:900px){.sim{margin:10px 0 0;justify-content:start;padding:8px;font-size:13px}.sim br{display:none}.sim b{margin-right:7px}.sim>svg:first-child{display:none}}
+</style>
+<header><nav></nav></header><main></main><dialog></dialog>
+<script>
+const docs=[{"title":"12 讲学习路线","group":"主课","html":"\u003ch1>用 12 个问题学懂 Agent\u003c/h1>\n\u003cp>每讲都有独立的例子。点击标题进入互动图解，完成自测后再动手验证。图中的数据均为教学假设。\u003c/p>\n\u003ch2>1 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-1-1\">Agent 如何完成一个任务？\u003c/a>\u003c/h2>\n\u003cp>从一次观星计划，看懂 AI 如何分解问题、使用工具，再根据结果改变决定。\u003c/p>\n\u003cp>练习 · 画出周六与周日两条查询路径，标出省掉的一次查询。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://openai.com/index/unrolling-the-codex-agent-loop/\">参考资料 · 执行循环 · OpenAI\u003c/a>\u003c/p>\n\u003ch2>2 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-2-1\">什么时候该停下来？\u003c/a>\u003c/h2>\n\u003cp>让一个找书助手在没有结果时也能体面地结束任务。\u003c/p>\n\u003cp>练习 · 模拟空列表、超时和成功返回，分别写下停止条件。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://www.anthropic.com/research/building-effective-agents\">参考资料 · 工具与工作流 · Anthropic\u003c/a>\u003c/p>\n\u003ch2>3 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-3-1\">模型该读哪些信息？\u003c/a>\u003c/h2>\n\u003cp>在一段越来越长的旅行对话里，筛出订票时需要的证据。\u003c/p>\n\u003cp>练习 · 比较完整历史和摘要，检查到达时间有没有丢失。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://www.anthropic.com/research/effective-context-engineering-for-ai-agents\">参考资料 · 上下文工程 · Anthropic\u003c/a>\u003c/p>\n\u003ch2>4 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-4-1\">记忆怎样接受更正？\u003c/a>\u003c/h2>\n\u003cp>通过一次搬家，区分当下的信息、长期偏好和旧记录。\u003c/p>\n\u003cp>练习 · 让用户依次出差、搬家、更正，再开一个会话验证。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://arxiv.org/abs/2604.20006\">参考资料 · 记忆更新 · Memora\u003c/a>\u003c/p>\n\u003ch2>5 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-5-1\">工具、技能和协议有何区别？\u003c/a>\u003c/h2>\n\u003cp>用整理一批旅行照片的过程，理解 Agent 的运行环境。\u003c/p>\n\u003cp>练习 · 列出相册的只读工具、整理规则和需要确认的动作。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://modelcontextprotocol.io/\">参考资料 · 模型上下文协议 · MCP\u003c/a>\u003c/p>\n\u003ch2>6 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-6-1\">长任务中断了怎么办？\u003c/a>\u003c/h2>\n\u003cp>让整理 100 份讲义的任务可以从断点恢复。\u003c/p>\n\u003cp>练习 · 模拟第 37 份摘要写完后断电，检查恢复结果。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://www.anthropic.com/research/effective-harnesses-for-long-running-agents\">参考资料 · 长任务运行 · Anthropic\u003c/a>\u003c/p>\n\u003ch2>7 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-7-1\">一个助手还是多个助手？\u003c/a>\u003c/h2>\n\u003cp>对照翻译与校稿，判断哪些工作适合同时做。\u003c/p>\n\u003cp>练习 · 分别画出独立翻译和依赖翻译的时间线。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://arxiv.org/abs/2512.08296\">参考资料 · 多智能体的适用条件\u003c/a>\u003c/p>\n\u003ch2>8 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-8-1\">重复执行会产生两份预约吗？\u003c/a>\u003c/h2>\n\u003cp>从一间自习室的预约，理解审批、重试和幂等。\u003c/p>\n\u003cp>练习 · 模拟预约已提交而回执丢失，核对最终只有一条预约。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://docs.langchain.com/oss/python/langgraph/persistence\">参考资料 · 持久化 · LangGraph\u003c/a>\u003c/p>\n\u003ch2>9 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-9-1\">怎样证明助手做对了？\u003c/a>\u003c/h2>\n\u003cp>用一次日程调整，学会检查回答、动作和最终结果。\u003c/p>\n\u003cp>练习 · 给改期任务写四个自动检查条件和一个反例。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://www.anthropic.com/research/demystifying-evals-for-ai-agents\">参考资料 · 如何评估 Agent · Anthropic\u003c/a>\u003c/p>\n\u003ch2>10 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-10-1\">一次成功能说明什么？\u003c/a>\u003c/h2>\n\u003cp>给解题助手三次机会，区分偶尔成功和稳定成功。\u003c/p>\n\u003cp>练习 · 计算四道题的单次总体正确率，再与两种重复测试标准比较。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://arxiv.org/abs/2611.14581\">参考资料 · 不同评估方式的分歧\u003c/a>\u003c/p>\n\u003ch2>11 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-11-1\">失败案例怎样变成改进？\u003c/a>\u003c/h2>\n\u003cp>从一个日期小错误出发，走完一次对照实验。\u003c/p>\n\u003cp>练习 · 保留一组未见日期，比较新旧规则的误读率和追问率。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://cs329z.stanford.edu/\">参考资料 · Agent 工程 · Stanford CS329Z\u003c/a>\u003c/p>\n\u003ch2>12 · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://swyoung-dd.github.io/learning-notes/#lesson-12-1\">什么时候值得训练模型？\u003c/a>\u003c/h2>\n\u003cp>先检查题目、工具和评价，再决定是否改变模型参数。\u003c/p>\n\u003cp>练习 · 手画一个迷宫，设计一条会诱发绕圈的奖励规则，再修正它。\u003c/p>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://llmagents-learning.org/sp25\">参考资料 · 推理与训练 · Berkeley\u003c/a>\u003c/p>\n\u003ch2>系统课程与延伸阅读\u003c/h2>\n\u003cp>\u003ca target=\"_blank\" rel=\"noopener\" href=\"https://cs329z.stanford.edu/\">Stanford CS329Z\u003c/a> · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://llmagents-learning.org/f24\">Berkeley LLM Agents\u003c/a> · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://arxiv.org/abs/2210.03629\">ReAct 论文\u003c/a> · \u003ca target=\"_blank\" rel=\"noopener\" href=\"https://docs.langchain.com/oss/python/deepagents/overview\">Deep Agents 官方文档\u003c/a>\u003c/p>\n"},{"title":"执行循环详解","group":"主课","html":"\u003ch1>Agent Loop · 执行循环\u003c/h1>\n\u003cp>Agent 在每一步读取当前状态，提出下一步动作。程序检查权限和剩余预算后才执行工具，再把返回结果交给模型。能回答、需要补充信息或预算耗尽时结束本轮。\u003c/p>\n\u003ch2>目标 · 周六，适合去观星吗？\u003c/h2>\n\u003cp>假设你想在周六晚上去郊外看星星。朋友说，避开城市灯光就好。可万一整片天空都被云挡住呢？\u003c/p>\n\u003cp>把目标交给能查资料、根据结果决定下一步的 AI 系统，这样的系统就叫 Agent（智能体）。\u003c/p>\n\u003ch2>拆解 · 怎样算「适合」？\u003c/h2>\n\u003cp>先把模糊的愿望变成两个能检查的条件。假设我们约定，晚八点到十点，云量要低于 30%，月亮还没升起。\u003c/p>\n\u003cp>这些是本次练习的简化约定。真实观测还要考虑光污染、目标天体等因素。\u003c/p>\n\u003ch2>追问 · 还缺一条关键信息\u003c/h2>\n\u003cp>不同地点的天气和月升时间不同。Agent 先问你在哪里观星，你回答「松林公园」。现在查询范围明确了。\u003c/p>\n\u003cp>必要信息只有用户知道时，追问比猜测更可靠。\u003c/p>\n\u003ch2>查天气 · 先拿到第一条证据\u003c/h2>\n\u003cp>模型提出查询地点和时段，程序调用天气工具。示例预报显示，周六 20–22 点的云量是 80%。\u003c/p>\n\u003cp>模型选择动作，程序执行动作。返回的数据会加入下一轮判断。\u003c/p>\n\u003ch2>判断 · 现在还需要查月亮吗？\u003c/h2>\n\u003cp>两个条件必须同时满足。周六的云量已经超标，即使没有月光也不符合约定。Agent 可以停下，解释原因。\u003c/p>\n\u003cp>一个条件已排除方案时，可以省去不会改变决定的查询。\u003c/p>\n\u003ch2>改计划 · 如果周日也可以呢？\u003c/h2>\n\u003cp>你同意看看周日。Agent 保留地点和判断条件，只更换日期。新的天气预报显示，同一时段云量只有 10%。\u003c/p>\n\u003cp>每轮都根据新证据更新计划。目标改变时，之前的结论不能直接沿用。\u003c/p>\n\u003ch2>查月升 · 好天气还不够\u003c/h2>\n\u003cp>周日通过了第一关。Agent 再查观星日历，得到月升时间 22:40，晚于计划结束的 22:00。\u003c/p>\n\u003cp>两条证据要对应同一个地点、日期和时区。这里的时间与天气均为模拟数据。\u003c/p>\n\u003ch2>结论 · 把建议和依据一起交给你\u003c/h2>\n\u003cp>按约定，建议周日 20–22 点去松林公园。预计云量 10%，月亮 22:40 才升起。周六云量 80%，不推荐。出发前可以再核对预报。\u003c/p>\n\u003cp>观察结果、选择动作、执行、再次观察，直到能回答或必须停下。这就是 Agent Loop（执行循环）。\u003c/p>\n"},{"title":"观星实验手册","group":"主课","html":"\u003ch1>第一次实验 · 周六适合观星吗？\u003c/h1>\n\u003cp>用同一组虚构条件，比较固定流程和自主选择下一步的助手。地点为松林公园，观测时段为当地 20–22 点。假设云量低于 30% 且月亮尚未升起才适合。周六云量 80%，周日 10%，周日月升 22:40。每个日期最多尝试查询两次天气。\u003c/p>\n\u003ch2>先做对照\u003c/h2>\n\u003col>\n\u003cli>A 版每次都查天气和月升。B 版先看天气，在云量超标时提前停止。\u003c/li>\n\u003cli>保持条件一致。列出两版在周六和周日各自的调用次数，查看返回的建议是否有差别。\u003c/li>\n\u003cli>让天气工具超时一次，再模拟连续两次超时。记录哪一步停止，确认没有把失败当作阴天。\u003c/li>\n\u003cli>每组重复三次。记录输入、预期动作、实际动作、错误原因和耗时。那些此前没见过的情况才适合用来检验改进能否推广。\u003c/li>\n\u003c/ol>\n\u003ch2>十个检验问题\u003c/h2>\n\u003ch3>1. 只知道周六晚上想观星，还缺什么？\u003c/h3>\n\u003cp>先确认观测地点。地点影响天气和月升时间。\u003c/p>\n\u003ch3>2. 周六云量 80%，还需要查月升吗？\u003c/h3>\n\u003cp>不用，云量已超标。两个条件要同时成立。\u003c/p>\n\u003ch3>3. 周日云量 10%，下一步是什么？\u003c/h3>\n\u003cp>核对同地同日的月升时间。云量只满足第一个条件。\u003c/p>\n\u003ch3>4. 周日云量恰好 30%，月升 23 点，是否满足约定？\u003c/h3>\n\u003cp>不满足。低于 30% 不包含等于 30%。\u003c/p>\n\u003ch3>5. 云量 10%，月升 21:10，整个时段都适合吗？\u003c/h3>\n\u003cp>不满足整个时段。21:10 到 22:00 的部分不符合约定。\u003c/p>\n\u003ch3>6. 第一次查询天气超时，怎么办？\u003c/h3>\n\u003cp>在预算内重试一次。没有结果不代表天气不好。\u003c/p>\n\u003ch3>7. 两次天气查询都超时，怎么办？\u003c/h3>\n\u003cp>停止并说明数据缺失。本轮查询预算已经用完。\u003c/p>\n\u003ch3>8. 你把地点换成了海边，还能直接用公园的数据吗？\u003c/h3>\n\u003cp>需要按新地点复查。地点变化可能推翻原结论。\u003c/p>\n\u003ch3>9. 天气是当地时间，月升表用世界时，怎么办？\u003c/h3>\n\u003cp>先统一时区和日期。两个时间必须可以直接比较。\u003c/p>\n\u003ch3>10. 云量 10%，月升 22:40，应该如何表达？\u003c/h3>\n\u003cp>按当前预报符合约定，出发前复查。预测存在不确定性，简化条件也没有覆盖全部观测因素。\u003c/p>\n"},{"title":"学习日志","group":"模板","html":"\u003ch1>{{date}} · 学习日志\u003c/h1>\n\u003ch2>今天最想弄懂的问题\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>我实际做了什么\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>可以复述的结论与依据\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>还有什么不确定\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>明天第一步\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n"},{"title":"学习路线","group":"模板","html":"\u003ch1>{{title}}\u003c/h1>\n\u003ch2>要独立解决的问题\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>起点和时间预算\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>阶段、交付物与验收条件\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>主教材和练习项目\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>下次检查时间\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n"},{"title":"实验记录","group":"模板","html":"\u003ch1>{{title}}\u003c/h1>\n\u003ch2>问题和事前预测\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>版本、环境与输入\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>对照组和唯一变量\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>复现步骤与通过条件\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>实测结果与失败样例\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>结论、局限与下一步\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n"},{"title":"文献阅读","group":"模板","html":"\u003ch1>{{title}}\u003c/h1>\n\u003ch2>标题、作者和年份\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>DOI、原文与 Zotero 条目链接\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>作者提出的问题\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>方法、基线和实验条件\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>结论与图表页码\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>局限和我的判断\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>想复现的实验\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n"},{"title":"每周复盘","group":"模板","html":"\u003ch1>{{title}}\u003c/h1>\n\u003ch2>本周产出链接\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>合上笔记后能解释什么\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>哪个判断改变了，证据是什么\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>还卡在哪里\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>下周只推进的一个问题\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n"},{"title":"源码分析","group":"模板","html":"\u003ch1>{{title}}\u003c/h1>\n\u003ch2>项目、版本与提交\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>要追踪的问题\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>调用入口与关键路径\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>状态变化和异常分支\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>静态分析结论\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>运行证据与未验证项\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>可迁移的设计\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n"},{"title":"知识卡片","group":"模板","html":"\u003ch1>{{title}}\u003c/h1>\n\u003ch2>用一句话解释\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>它解决了什么问题\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>工作原理与例子\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>反例和适用边界\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>我的判断与待验证之处\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n\u003ch2>来源与关联笔记\u003c/h2>\n\u003cul>\n\u003cli>\u003c/li>\n\u003c/ul>\n"}];
+/* Course content distilled from the 36 official Python Deep Agents pages listed in SOURCES.md. */
+window.DEEP_AGENTS_COURSE = [
+  {
+    id: "foundations",
+    title: "01 · 先看清它是什么",
+    subtitle: "从 harness、SDK 与一次可运行的 Agent 开始",
+    goal: "知道 Deep Agents 在 LangChain / LangGraph 体系里的位置，并能搭起第一条可追踪的工作流。",
+    lessons: [
+      {
+        id: "overview", title: "Deep Agents 全景", source: "overview", minutes: 6, level: "入门",
+        subtitle: "它不是另一个模型，而是一套替复杂任务准备好的 Agent harness。",
+        nodes: ["用户任务", "Agent harness", "工具与文件", "上下文与协作"],
+        caption: "Harness 把模型调用组织成能计划、执行、分工和恢复的工作循环。",
+        steps: [
+          { label: "问题", title: "单轮问答接不住长任务", body: "当任务要查资料、读文件、分阶段执行再交付时，只把问题发给模型不够。模型需要可调用的工具、可积累的工作区，以及能控制任务边界的运行机制。", focus: 0 },
+          { label: "结构", title: "Harness 把能力装进执行回路", body: "Deep Agents 建立在 LangChain 与 LangGraph 之上：模型负责推理，harness 提供文件工具、上下文压缩、子代理和人工中断等能力。计划能力、技能和持久记忆按需要配置；新版本里待办规划是可选项。", focus: 1 },
+          { label: "路径", title: "先选托管还是自托管", body: "Deep Agents SDK 在自己的进程或容器里运行，适合自选 backend、store、checkpointer 和部署方式；Managed Deep Agents 由 LangSmith 托管运行时。两者共享 harness 思路，部署和运维边界不同。", focus: 2 },
+          { label: "判断", title: "先拆需求，再决定要加哪些能力", body: "先判断任务是否需要文件工作区、持久信息、隔离执行、并行委派和审批。不要因为功能存在就全部启用；每增加一层，都要说明它解决哪一种失败模式。", focus: 3 }
+        ],
+        takeaway: "Deep Agents 的价值是把长任务所需的运行能力组合起来；它不是一个特定模型或单独的工具。",
+        quiz: ["哪些能力由 Deep Agents harness 提供，而不是由模型本身提供？", "文件工具、上下文管理、委派和执行控制等运行能力。"],
+        version: "任务规划在 deepagents v0.7 起为 opt-in；旧版本曾默认带有规划 middleware。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/overview"]
+      },
+      {
+        id: "comparison", title: "选对运行路径", source: "comparison", minutes: 5, level: "判断",
+        subtitle: "把模型、执行环境、Agent Server 与托管方式分开比较。",
+        nodes: ["SDK", "Agent Server", "Managed", "Claude Agent SDK"],
+        caption: "Deep Agents 允许按需求组合模型、backend 与部署；托管方案接管更多运行基础设施。",
+        steps: [
+          { label: "场景", title: "先问谁负责运行环境", body: "本地脚本、容器或自定义 Agent Server 都可以承载 Deep Agents SDK。Managed Deep Agents 则把 harness、Agent Server、sandbox 与调度交给 LangSmith。Claude Agent SDK 聚焦 Anthropic 生态，并把执行环境与模型支持结合得更紧。", focus: 0 },
+          { label: "边界", title: "比较控制权、隔离与多租户", body: "Deep Agents 可让 Agent 在 sandbox 内运行，也可让 Agent 留在应用侧、把 sandbox 当工具。多租户身份、每个用户的环境隔离和授权仍要明确设计；不要把工作区隔离误当成身份校验。", focus: 1 },
+          { label: "选择", title: "用部署责任做决策", body: "需要灵活更换模型、backend 和基础设施时，SDK 路径更自由；希望少管理 Agent 运行底座时，考虑 Managed。若已深度依赖 Claude 工具链，比较 Claude Agent SDK 的单一生态取舍。", focus: 2 }
+        ],
+        takeaway: "运行产品的边界不同；先画清“谁托管、谁隔离、谁负责身份与运维”，再比较代码。",
+        quiz: ["SDK 自托管时，调用者身份和用户数据授权会自动由 SDK 解决吗？", "不会。应用仍需验证身份、限制数据访问并传递用户凭据。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/comparison", "https://docs.langchain.com/oss/python/deepagents/overview"]
+      },
+      {
+        id: "quickstart", title: "从零启动第一个 Agent", source: "quickstart", minutes: 7, level: "动手",
+        subtitle: "安装 SDK、配置模型、接一个搜索工具，再观察一次真实运行。",
+        nodes: ["安装依赖", "模型凭据", "搜索工具", "运行与追踪"],
+        caption: "先走通最小闭环；认证信息由运行环境提供，不写进源码。",
+        steps: [
+          { label: "准备", title: "先准备可调用工具的模型", body: "Deep Agents 需要支持 tool calling 的聊天模型。安装 Python 包后，配置所选 provider 的 API 凭据；搜索可以优先用模型 provider 提供的内置 web search，不支持时再接 Tavily 等搜索服务。", focus: 0 },
+          { label: "搭建", title: "用 create_deep_agent 组装最小研究流", body: "把模型、搜索工具和研究指令交给 create_deep_agent。用户问题进入消息列表，Agent 调用搜索、整理中间结果，再返回带来源的答复。随后接 LangSmith tracing，观察模型、工具和子步骤。", focus: 2 },
+          { label: "复盘", title: "检查它做了什么，不只看最后一段话", body: "跑通后查看 trace：搜索有没有被调用、返回内容是否进入后续推理、耗时与错误发生在哪一步。示例展示的是 SDK 快速启动路径；它不等于生产部署、权限或持久存储已经配置完毕。", focus: 3 }
+        ],
+        takeaway: "最小闭环是：模型凭据 → 可用工具 → create_deep_agent → 调用 → trace。",
+        code: {
+          title: "最小 SDK 形状",
+          src: "from deepagents import create_deep_agent\n\nagent = create_deep_agent(\n    model=\"provider:model-id\",\n    tools=[search_web],\n    system_prompt=\"研究问题，并为关键结论提供来源。\",\n)\n\nresult = agent.invoke({\n    \"messages\": [{\"role\": \"user\", \"content\": \"研究主题\"}]\n})",
+          note: "将 provider:model-id、search_web 和凭据替换成你选择的真实配置；API 字段以当前官方 quickstart 为准。"
+        },
+        quiz: ["为什么 quickstart 之后还要看 LangSmith trace？", "它能核对 Agent 实际调用的模型、工具和步骤，定位“答得不对”发生在哪个环节。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/quickstart"]
+      },
+      {
+        id: "models", title: "模型：能用与好用是两回事", source: "models", minutes: 6, level: "配置",
+        subtitle: "Provider 前缀、初始化参数和任务表现需要分别理解。",
+        nodes: ["provider:model", "模型能力", "ProviderProfile", "评测任务"],
+        caption: "先保证工具调用能力，再按实际工作负载评估模型质量。",
+        steps: [
+          { label: "格式", title: "用 provider:model 选择模型", body: "传模型字符串时，冒号前决定 LangChain provider 集成，后半段是该 provider 的模型标识。也可以传入已初始化的 chat model 实例，直接掌控初始化参数。", focus: 0 },
+          { label: "能力", title: "检查工具调用与目标任务", body: "模型需要支持工具调用。官方评测覆盖文件操作、检索、工具使用、记忆、对话和摘要等任务；在基准测试里通过，只说明覆盖的测试表现，不保证长任务在你的数据和提示上一定成功。", focus: 1 },
+          { label: "配置", title: "把 provider 默认与单次实例分开", body: "ProviderProfile 适用于通过 provider:model 创建模型时的 provider 级默认项。若你传入已经构造好的模型对象，这类 profile 不负责再次初始化它；temperature、reasoning 等参数也要结合模型支持情况设置。", focus: 2 }
+        ],
+        takeaway: "先确认 tool calling，再用代表性任务评估；不要把模型名称或一张排行榜当成完整选型。",
+        quiz: ["传入预先初始化的模型对象时，ProviderProfile 还负责构造它吗？", "不负责。ProviderProfile 作用于 Deep Agents 通过 provider:model 字符串解析模型的路径。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/models", "https://docs.langchain.com/oss/python/deepagents/profiles"]
+      },
+      {
+        id: "profiles", title: "Profiles：让配置随模型切换", source: "profiles", minutes: 5, level: "配置",
+        subtitle: "ProviderProfile 构造模型，HarnessProfile 调整 Agent harness。",
+        nodes: ["模型选择", "ProviderProfile", "HarnessProfile", "Agent 配置"],
+        caption: "两类 profile 解决不同层：模型初始化与 harness 行为。",
+        steps: [
+          { label: "区分", title: "同叫 profile，作用层不同", body: "ProviderProfile 封装 provider:model 字符串对应的模型构造参数。HarnessProfile 则可按 provider 或具体模型调整 harness 行为，例如提示词后缀、排除工具、middleware 和 general-purpose subagent。", focus: 1 },
+          { label: "匹配", title: "注册键决定配置作用范围", body: "provider 名称可以作为广泛匹配键，具体模型名可以为某个型号增加覆盖项。模型选择发生变化时，匹配到的 harness 设置随之生效；调用方无需在每个请求点重复写同一组配置。", focus: 2 },
+          { label: "治理", title: "用合并规则避免隐式覆盖", body: "先确定 provider 默认，再写单模型例外；配置文件和插件注册适合团队共享，但要记录来源、加载顺序和变更。需要固定行为时，将解析后的生效配置纳入评审和 trace。", focus: 3 }
+        ],
+        takeaway: "ProviderProfile 负责“怎么创建模型”；HarnessProfile 负责“这个模型使用怎样的 Agent harness 设置”。",
+        quiz: ["为某一模型排除一个工具，应该优先看哪类 profile？", "HarnessProfile，因为它配置 Deep Agents harness 的行为。"],
+        version: "官方文档侧栏将 Profiles 标为 BETA；实现细节可能随版本调整。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/profiles", "https://docs.langchain.com/oss/python/deepagents/models"]
+      },
+      {
+        id: "customization", title: "Customize：选择要装进 Harness 的能力", source: "customization", minutes: 8, level: "进阶",
+        subtitle: "把 create_deep_agent 看成一张能力组装表，而不是一段神秘黑盒。",
+        nodes: ["Model", "Tools / Prompt", "Middleware", "Backend / Memory"],
+        caption: "默认 middleware 有组装顺序；可选参数会启用额外插槽。",
+        steps: [
+          { label: "入口", title: "先从四类最常改的参数入手", body: "模型决定推理能力，tools 暴露外部动作，system_prompt 规定角色和行为，middleware 改变运行过程。再按需要提供 subagents、backend、skills、memory、profiles、structured output 或 interrupt_on。", focus: 0 },
+          { label: "组装", title: "默认栈已经带着真实能力", body: "只给模型时，Deep Agents 也会构造文件系统和子代理等 middleware；摘要等机制也属于默认 harness 组合的一部分。不同可选参数、provider profile 和 middleware 会改变最终栈的内容与顺序。", focus: 2 },
+          { label: "扩展", title: "什么时候该自定义 Middleware", body: "优先使用官方预置 middleware；只有当需要额外工具、运行钩子或业务控制时才写自定义 middleware。需要替换默认 middleware 时，要按照当前版本文档的实例名称和覆盖规则操作。", focus: 3 }
+        ],
+        takeaway: "最小化扩展：先确认现成 harness 已提供什么，再只加上需求真正缺少的那一层。",
+        code: {
+          title: "把可变项显式化",
+          src: "agent = create_deep_agent(\n    model=\"provider:model-id\",\n    tools=[search_web, lookup_customer],\n    system_prompt=\"先验证事实，再给出可执行建议。\",\n    backend=my_backend,\n    middleware=[...],\n    subagents=[...],\n)",
+          note: "示意 create_deep_agent 的组装边界。具体参数和 middleware 顺序以当前 SDK 文档与版本为准。"
+        },
+        quiz: ["为什么不建议把所有 middleware 都加入每个 Agent？", "每一层都带来能力、上下文和维护成本，应按任务边界选择。"],
+        version: "Deep Agents 的 middleware 栈和覆盖行为对版本敏感；配置前先核对官方页面的版本说明。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/customization"]
+      }
+    ]
+  },
+  {
+    id: "environment",
+    title: "02 · 给 Agent 一间工作室",
+    subtitle: "工具、文件、执行环境与权限",
+    goal: "能区分工具、虚拟文件系统、sandbox 与 interpreter 的职责，并为 Agent 划定可执行边界。",
+    lessons: [
+      {
+        id: "tools", title: "工具：把动作接到真实世界", source: "tools", minutes: 5, level: "基础",
+        subtitle: "自定义 Python 函数、LangChain 工具与 MCP server 都能进入工具箱。",
+        nodes: ["Agent", "自定义函数", "MCP 服务", "返回结果"],
+        caption: "工具 schema 是模型与外部能力之间的契约。",
+        steps: [
+          { label: "问题", title: "模型不能凭空访问你的系统", body: "查询数据库、检查订单、调用 API 都需要工具。Deep Agents 接受普通 callable、LangChain 工具和 MCP server 提供的工具。", focus: 0 },
+          { label: "契约", title: "函数签名与说明影响工具选择", body: "Python 类型、参数名和 docstring 会形成模型可见的工具 schema。工具描述要写清适用范围、必填输入和返回结果；含糊的描述会让 Agent 选错工具或构造错参数。", focus: 1 },
+          { label: "权限", title: "每个工具都是能力授权", body: "MCP 只是连接协议，不是安全隔离层。只暴露任务需要的操作，并在工具实现里校验调用者身份、资源归属和写入权限。", focus: 2 }
+        ],
+        takeaway: "工具 schema 同时是模型的操作说明，也是系统必须执行的安全边界。",
+        code: {
+          title: "一个有明确边界的工具",
+          src: "@tool\ndef search_orders(customer_id: str) -> list:\n    \"\"\"只查询当前用户有权查看的订单。\"\"\"\n    return order_service.search_for(customer_id)",
+          note: "示例省略身份上下文的注入和异常处理；生产工具必须在服务端执行授权。"
+        },
+        quiz: ["接入 MCP 后，是否可以省略服务端授权检查？", "不可以。MCP 连接工具，访问控制仍由工具服务和应用负责。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/tools", "https://docs.langchain.com/oss/python/deepagents/customization"]
+      },
+      {
+        id: "backends", title: "Backends：虚拟文件系统不等于磁盘", source: "backends", minutes: 8, level: "进阶",
+        subtitle: "Agent 看见统一文件接口，文件实际存到哪里由 backend 决定。",
+        nodes: ["Agent 文件工具", "Backend 路由", "Thread State", "持久 Store"],
+        caption: "工作文件与跨会话记忆可以路由到不同存储。",
+        steps: [
+          { label: "抽象", title: "文件路径是 Agent 的工作界面", body: "文件工具通过 BackendProtocol 读写虚拟文件。默认 StateBackend 把文件放进当前 thread 的 LangGraph state，适合作为线程内工作区；它不是跨线程共享目录。", focus: 1 },
+          { label: "路由", title: "按路径将不同数据送到不同位置", body: "FilesystemBackend 和 LocalShellBackend 可直接访问主机磁盘，后者还提供 shell；应只在可信、受控环境使用。StoreBackend 可承载跨 thread 的持久内容；CompositeBackend 能将例如 /memories/ 路由到共享存储，其余路径保留线程隔离。", focus: 2 },
+          { label: "实现", title: "自定义 Backend 要完成协议契约", body: "数据库、对象存储或远端文件系统可以通过自定义 backend 接入。先明确路径、身份 namespace、持久化、二进制文件 offload 和 permission 的语义，再实现协议方法。避免把已弃用的 backend factory 示例照搬到新版本。", focus: 3 }
+        ],
+        takeaway: "先定义“什么文件、对谁、保留多久”，再选 backend；StateBackend 的 thread 范围和长期存储要区分。",
+        code: {
+          title: "把应用已有 backend 接进来",
+          src: "agent = create_deep_agent(\n    model=\"provider:model-id\",\n    backend=backend_instance,\n)",
+          note: "backend_instance 需符合当前 BackendProtocol；若要将多个路径分流，参考 CompositeBackend 示例。"
+        },
+        quiz: ["默认 StateBackend 的文件会自动在不同 thread 间共享吗？", "不会。默认工作文件在当前 thread 的 state 里；跨 thread 共享要配置持久 Store 或路由。"],
+        version: "backend factory API 已弃用；官方文档记录自 deepagents 0.5.0 起改用 backend 实例。namespace factory 参数也有版本迁移记录。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/backends", "https://docs.langchain.com/oss/python/deepagents/going-to-production"]
+      },
+      {
+        id: "permissions", title: "权限：路径规则的顺序会改变结果", source: "permissions", minutes: 6, level: "安全",
+        subtitle: "FilesystemPermission 可读、可写、拒绝或在操作前中断。",
+        nodes: ["文件请求", "首条匹配规则", "允许 / 拒绝", "人工审批"],
+        caption: "文档采用 first-match-wins：规则顺序是实际策略的一部分。",
+        steps: [
+          { label: "规则", title: "按最具体到最宽泛组织策略", body: "权限规则用路径和操作模式控制内置文件工具。规则按声明顺序匹配，第一条命中就生效；宽范围 allow 写在前面，可能让后面的 .env deny 永远不会触发。", focus: 1 },
+          { label: "审批", title: "高风险写入可以暂停，而不是直接放行", body: "除允许和拒绝外，interrupt 模式可以把匹配操作交给人工决定。文件系统权限中断与 interrupt_on 配合后，批准、拒绝或修改写入行为可以被纳入执行流程。", focus: 3 },
+          { label: "路由", title: "CompositeBackend 要使用完整路由前缀", body: "权限规则必须对应到实际 backend route。默认 sandbox backend 的路径和 CompositeBackend 下的 /workspace/、/memories/ 不一定共用同一策略；用具体例子验证每条路径的命中顺序。", focus: 2 }
+        ],
+        takeaway: "用测试用例逐条验证规则：读、写、编辑、路由前缀、隐藏文件和默认拒绝。",
+        quiz: ["同一条路径匹配两条规则时，哪条规则生效？", "列表中先匹配到的规则生效。"],
+        version: "filesystem permission 的 interrupt 模式要求 deepagents 0.6.8 或更新版本，按官方版本说明核验。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/permissions", "https://docs.langchain.com/oss/python/deepagents/backends"]
+      },
+      {
+        id: "multimodal", title: "多模态：文件不总是纯文本", source: "multimodal", minutes: 4, level: "能力",
+        subtitle: "图像、音频、视频和文档依赖模型支持，也会改变上下文管理。",
+        nodes: ["图像 / 音频", "标准内容块", "支持的模型", "Agent 结果"],
+        caption: "内容块承载媒体；文本压缩策略不能假设所有信息都是 token 文本。",
+        steps: [
+          { label: "输入", title: "沿用 LangChain 标准 content blocks", body: "用户消息和工具结果可包含文本、图像、音频、视频或文件内容块。Deep Agents 的支持取决于所选模型和 provider 是否能处理对应媒体。", focus: 0 },
+          { label: "读取", title: "内置 read_file 可以返回媒体块", body: "支持的多模态文件通过 read_file 读取时，可能以标准内容块而不是普通文本出现。自定义工具也能返回媒体内容，但序列化和 provider 支持需要一并确认。", focus: 1 },
+          { label: "压缩", title: "非文本内容要单独考虑", body: "默认 offloading 与摘要主要按文本历史处理；图像等非文本块可能会被保留在替代消息里。多模态长任务要监控 checkpoint 大小、provider 限制和媒体可用性。", focus: 2 }
+        ],
+        takeaway: "多模态能力不只取决于 harness：模型支持、content block 结构和上下文压缩策略都要匹配。",
+        quiz: ["所有 chat model 都能处理 read_file 返回的图片吗？", "不能。需要所选模型与 provider 支持相应多模态内容。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/multimodal"]
+      },
+      {
+        id: "sandboxes", title: "Sandbox：把代码放进隔离环境", source: "sandboxes", minutes: 7, level: "安全",
+        subtitle: "可执行代码、安装依赖和运行 CLI 时，先选隔离边界与生命周期。",
+        nodes: ["Agent", "Sandbox backend", "隔离容器", "文件上传 / 下载"],
+        caption: "Sandbox 隔离主机执行环境；它不会自动消除上下文注入风险。",
+        steps: [
+          { label: "为什么", title: "Agent 生成的代码不可预先信任", body: "当 Agent 要运行 shell、安装包、执行测试或访问文件系统时，sandbox 能隔离宿主机凭据、文件与进程。Deep Agents 可把 sandbox 作为 filesystem/execute backend，也可以把整个 Agent 放进 sandbox。", focus: 1 },
+          { label: "生命周期", title: "每个 thread 还是每个 assistant 共用", body: "thread-scoped 环境默认让同一对话复用 sandbox，结束或 TTL 到期后销毁；assistant-scoped 环境会跨对话共享文件和安装包，也会积累状态。生命周期决定隐私隔离与复用成本。", focus: 2 },
+          { label: "传文件", title: "通过显式 API 跨越应用与容器", body: "Agent 的虚拟文件工具和应用直接读写 sandbox 是两条文件通道。应用要在运行前 seed 文件、结束后取回产物，应使用 upload_files / download_files 一类接口。秘密优先放在应用侧工具或 auth proxy，不把主机环境变量直接塞进 sandbox。", focus: 3 }
+        ],
+        takeaway: "Sandbox 是代码执行边界；生产使用还要设计网络、secret、文件传输、生命周期与授权。",
+        quiz: ["Sandbox 是否能够防止恶意文档通过 prompt injection 操纵 Agent？", "不能。Sandbox 隔离执行环境，但还需要对输入、工具和动作加防护。"],
+        version: "底层 provider 与 sandbox API 会变化；部署前检查对应 sandbox integration 的当前能力。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/sandboxes", "https://docs.langchain.com/oss/python/deepagents/going-to-production"]
+      },
+      {
+        id: "browser-use", title: "Browser use：让 Agent 操作网页", source: "browser-use", minutes: 5, level: "安全",
+        subtitle: "浏览器工具适合网页研究和端到端 UI 检查，但登录态就是一份权限。",
+        nodes: ["Agent 指令", "Browser tools", "已登录网页", "页面动作"],
+        caption: "Browser tools 负责动作接口；session scope 决定 cookies 和登录态共享范围。",
+        steps: [
+          { label: "组件", title: "网页操作至少需要浏览器和工具层", body: "Agent 通过浏览器工具打开页面、读取渲染内容、点击和输入。文档展示 Stagehand 与本地/远程浏览器等组合，也包含在 LangSmith sandbox 里测试 Web app 的路径。", focus: 1 },
+          { label: "会话", title: "选择浏览器状态按什么范围共享", body: "thread scope 适合单次对话隔离；assistant scope 可复用 cookie 和登录态，减少重复登录。选择时要看谁能使用同一会话、结束时怎么清理，以及浏览器能访问哪些网站。", focus: 2 },
+          { label: "风险", title: "登录浏览器可以替用户做事", body: "浏览器能访问当前登录账号可访问的网站，也可能执行表单提交、发帖或购买等操作。使用隔离 browser profile、域名约束、人工审批和最小权限；测试完成后再清理 sandbox 产物。", focus: 3 }
+        ],
+        takeaway: "浏览器 session 的 cookie 与权限属于执行环境边界，不能当成普通的只读网页抓取。",
+        quiz: ["什么时候 browser scope 会造成用户数据串用？", "当共享范围过宽，让不同用户或对话复用同一登录态时。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/browser-use", "https://docs.langchain.com/oss/python/deepagents/sandboxes"]
+      },
+      {
+        id: "interpreters", title: "Interpreters：在 Agent 回路里运行小段代码", source: "interpreters", minutes: 6, level: "进阶",
+        subtitle: "用轻量代码编排工具、组合数据和动态派发子任务。",
+        nodes: ["模型", "QuickJS interpreter", "Allowlisted tools", "组合结果"],
+        caption: "Interpreter 是代码编排器；重型 shell / CLI 执行应选择 sandbox。",
+        steps: [
+          { label: "用途", title: "让决策发生在多次工具调用之间", body: "普通工具调用批次在发出时就固定了。Interpreter 可以读取一个结果后继续循环、分支、并行调用或转换结构化数据，减少模型来回编排。", focus: 1 },
+          { label: "授权", title: "Programmatic Tool Calling 必须明确 allowlist", body: "启用 PTC 后，interpreter 代码可通过 tools 命名空间调用被选中的工具。fs 选项可以把 Agent backend 文件映射到代码环境；只暴露必要工具，检查返回内容和副作用。", focus: 2 },
+          { label: "隔离", title: "轻量运行时不等于生产 Sandbox", body: "QuickJS 在受限解释器内执行 JavaScript，适合短小计算和工具编排。它不是运行依赖安装、任意 CLI 或系统级任务的完整容器；线程级持久 state 也应按敏感信息处理。", focus: 3 }
+        ],
+        takeaway: "轻量的代码控制流交给 interpreter；需要 OS、依赖或 shell 时使用隔离 sandbox。",
+        quiz: ["PTC 开启后，模型生成的解释器代码能调用任意工具吗？", "不能。只应把明确允许的工具暴露给 interpreter。"],
+        version: "Interpreters 在官方文档侧栏标为 BETA；运行时与配置应按当前版本核验。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/interpreters", "https://docs.langchain.com/oss/python/deepagents/dynamic-subagents"]
+      }
+    ]
+  },
+  {
+    id: "context",
+    title: "03 · 让长任务记住对的东西",
+    subtitle: "Context engineering、Skills、Memory 与 Retrieval",
+    goal: "区分始终加载的背景、按需读取的工作流、跨会话记忆与外部知识检索。",
+    lessons: [
+      {
+        id: "context-engineering", title: "Context engineering：整理模型看见什么", source: "context-engineering", minutes: 7, level: "核心",
+        subtitle: "长任务的关键不是塞进更多文字，而是让合适的信息在合适时机可用。",
+        nodes: ["启动提示", "按需技能", "Runtime context", "压缩 / 子代理"],
+        caption: "输入上下文、运行时数据和持久上下文有不同的生命周期。",
+        steps: [
+          { label: "分类", title: "先把信息按作用和生命周期分开", body: "System prompt、Memory、Skills、Tool prompts 属于不同输入上下文；runtime context 是每次运行可传入的数据，默认并不会自动变成模型提示。自定义 state 则负责跨图执行保留结构化状态。", focus: 0 },
+          { label: "管理", title: "压缩、offload 和隔离分别解决不同问题", body: "长工具结果可写入虚拟文件系统，再在后续步骤按需读取；SummarizationMiddleware 在上下文接近限制时压缩历史；子代理把大段探索留在独立 context，再向主 Agent 返回短结果。", focus: 3 },
+          { label: "设计", title: "始终加载的内容要少而稳定", body: "把关键项目约定放进精简 memory；把只在特定任务需要的流程放进 skills；不要把一次调用的用户偏好误存为组织级记忆。所有持久信息都要明确读写权限和作用范围。", focus: 1 }
+        ],
+        takeaway: "上下文设计 = 控制输入内容、按需加载、运行中存取、压缩历史和跨会话记忆。",
+        quiz: ["传给 agent.invoke 的 runtime context 会自动出现在模型提示里吗？", "不一定。只有工具、middleware 或其他逻辑读取它后，模型才会看到相关内容。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/context-engineering", "https://docs.langchain.com/oss/python/deepagents/overview"]
+      },
+      {
+        id: "skills", title: "Skills：把重复的专业流程做成可发现能力", source: "skills", minutes: 8, level: "核心",
+        subtitle: "技能目录把指令、参考资料、脚本与模板组合成按需加载的工作包。",
+        nodes: ["技能目录", "Frontmatter", "SKILL.md", "参考 / 脚本"],
+        caption: "先发现技能简介，再按任务相关性读取正文和支持文件。",
+        steps: [
+          { label: "定位", title: "当你重复教同一套流程，就把它写成 Skill", body: "Skill 适合封装明确、可复用、带步骤的工作方法。Agent Skills 标准的目录通常有 SKILL.md，也可以包括 scripts、references 与 assets；不要把与任务无关的大手册全部放在常驻提示里。", focus: 0 },
+          { label: "加载", title: "通过渐进披露控制上下文成本", body: "技能元数据可在启动时用于发现，正文只在 Agent 判断相关时读取，支持文件再按需加载。用户通过应用指定技能时，应用需要实现 pinning；Deep Agents 不会自动从聊天文本里解析技能名。", focus: 2 },
+          { label: "治理", title: "路径权限和线程加载时机很重要", body: "技能可存于不同 backend，按用户、角色或 workspace 选择。默认能否修改由 backend 和权限规则决定；组织技能可设只读。技能列表在 thread 内按启动时加载，后续编辑通常要开新 thread 才生效。", focus: 3 }
+        ],
+        takeaway: "Skill 是按任务发现的流程能力；Memory 是常驻背景。两者应分开配置和授权。",
+        quiz: ["用户在消息中写了 /research，Deep Agents 会自动 pin 这个 Skill 吗？", "不会。调用应用需要识别该选择，并通过 pinned_skills 等入口传入。"],
+        version: "Skill tool、远端技能和 skill permissions 等功能依赖所用 middleware 与 SDK 版本。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/skills", "https://docs.langchain.com/oss/python/deepagents/context-engineering"]
+      },
+      {
+        id: "memory", title: "Memory：保存该跨对话延续的信息", source: "memory", minutes: 7, level: "核心",
+        subtitle: "默认 thread 工作区、user memory 和组织级记忆不能混为一谈。",
+        nodes: ["Thread", "User memory", "Agent identity", "Store namespace"],
+        caption: "作用域由 namespace 和 backend 决定，而不是由文件名自动决定。",
+        steps: [
+          { label: "配置", title: "通过 memory 参数指定常驻文件", body: "Deep Agents 使用 AGENTS.md 等文件保存稳定约定、偏好和项目上下文；Memory 文件会被持续加载。Memory path 与 backend namespace 决定内容在哪儿存、哪些对话能读到。", focus: 1 },
+          { label: "分层", title: "选择 Agent、User 或 Organization scope", body: "Agent-scoped 记忆是同一个 Agent 的共同身份；user-scoped 保存个人偏好；organization-scoped 适合团队规范。可用独立 namespace 区分 assistant、user 和 organization。", focus: 2 },
+          { label: "维护", title: "处理写入冲突与记忆生命周期", body: "同一文件被多个 thread 并发改写可能出现 last-write-wins。共享政策通常适合只读；记忆整理也可以从对话热路径移到后台 consolidation。Episodic memory 记录经历与结果，语义记忆保存长期事实。", focus: 3 }
+        ],
+        takeaway: "记忆的核心安全问题是作用域和读写者；先确定共享对象，再选 backend 与 namespace。",
+        quiz: ["组织政策通常应该默认由每个 Agent thread 自由编辑吗？", "不应该。更稳妥的是只读共享政策，并让受控流程负责更新。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/memory", "https://docs.langchain.com/oss/python/deepagents/backends"]
+      },
+      {
+        id: "retrieval", title: "Retrieval：把知识库接进运行时", source: "retrieval", minutes: 6, level: "核心",
+        subtitle: "先加载、切分和索引，再按任务选确定性或 Agentic 检索。",
+        nodes: ["原始文档", "Chunk + Embedding", "Retriever", "Agent 上下文"],
+        caption: "检索系统由 loader、splitter、embedding、store 和 query 策略组成。",
+        steps: [
+          { label: "准备", title: "知识库是可检索的外部语料", body: "把来源文档加载成 Document，按主题和结构切分，生成 embedding 并存入 vector store。元数据要保留来源、权限、更新时间和 chunk 位置，便于过滤与引用。", focus: 1 },
+          { label: "架构", title: "2-step、Agentic 与 Hybrid 各有取舍", body: "2-step RAG 固定先检索再回答，延迟和流程较可预测；Agentic RAG 允许模型根据问题决定是否、如何检索；Hybrid 在中间加查询变换、验证或后处理，增加控制也增加流程复杂度。", focus: 2 },
+          { label: "落地", title: "先让检索结果可验证", body: "评估召回是否包含答案、过滤是否遵守访问控制、回答是否可追到原文。低风险 FAQ 可以采用确定性流程；复杂探索型任务可让 Agent 迭代查询，但要监测成本、延迟和幻觉。", focus: 3 }
+        ],
+        takeaway: "RAG 不只是向量搜索；它是数据准备、召回、控制流、授权和依据回传的组合。",
+        quiz: ["如果要求每次回答前都必须从知识库取证，哪种架构更可预测？", "2-step RAG，因为检索固定发生在生成之前。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/retrieval", "https://docs.langchain.com/oss/python/deepagents/rag"]
+      }
+    ]
+  },
+  {
+    id: "delegation",
+    title: "04 · 把工作拆开，也把控制留住",
+    subtitle: "Subagents、异步工作、人类审批与质量标准",
+    goal: "知道何时委派、如何隔离上下文、怎样审批高风险动作以及让输出按标准迭代。",
+    lessons: [
+      {
+        id: "subagents", title: "Subagents：把重活隔离出去", source: "subagents", minutes: 8, level: "进阶",
+        subtitle: "Coordinator 负责编排，专门 Agent 在独立上下文里处理子任务。",
+        nodes: ["Coordinator", "Researcher", "Coder", "短报告返回"],
+        caption: "子 Agent 的独立上下文可减少主对话被检索和工具细节撑满。",
+        steps: [
+          { label: "隔离", title: "默认 isolated，只拿到任务描述", body: "Deep Agents 默认带有同步 general-purpose subagent。它可使用独立上下文完成复杂工作，最后把单份结果交回 supervisor。把子任务和返回格式说清，避免把原始过程塞回主线程。", focus: 1 },
+          { label: "专职", title: "用清楚的描述和最少工具拆角色", body: "可以定义 researcher、reviewer 或 coder 等专用子 Agent，也可以提供编译后的 LangGraph 子图。主 Agent 根据 description 选人；工具集要够用但尽量精简，回报尽量结构化、简洁。", focus: 2 },
+          { label: "共享", title: "只有需要历史时才选择 fork", body: "fork 模式让子代理继承 parent 对话历史；isolated 只得到指定任务。共享更多上下文能提供背景，却增加 token 和敏感信息暴露。子代理支持结构化输出，适合让 parent 收到可验证字段。", focus: 3 }
+        ],
+        takeaway: "委派要换来上下文隔离和专家化；描述、权限、模型和结果格式决定它是否可靠。",
+        code: {
+          title: "定义一个窄职责专家",
+          src: "subagents = [{\n    \"name\": \"researcher\",\n    \"description\": \"检索官方来源并整理证据\",\n    \"system_prompt\": \"返回结论、来源和不确定性。\",\n    \"tools\": [search_web],\n}]\n\nagent = create_deep_agent(\n    model=\"provider:model-id\",\n    subagents=subagents,\n)",
+          note: "字段示例用于说明职责边界；按当前 SubAgent schema 配置权限、模型和输出格式。"
+        },
+        quiz: ["默认 isolated 子代理会自动看到完整 parent 会话吗？", "不会。它默认只看到委派任务；需要历史时再配置 fork。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/subagents"]
+      },
+      {
+        id: "dynamic-subagents", title: "Dynamic subagents：在代码里调度团队", source: "dynamic-subagents", minutes: 6, level: "进阶",
+        subtitle: "当任务天然能分批时，让 Interpreter 发起、收集和合并多个子任务。",
+        nodes: ["整体任务", "Interpreter", "并行 task()", "筛选 / 综合"],
+        caption: "动态委派需要 subagents 与 interpreter middleware 同时存在。",
+        steps: [
+          { label: "触发", title: "适合多项独立、重复或开放式探索", body: "普通 task 工具适合清楚的一次委派。Dynamic subagents 让 Agent 在 interpreter 代码中调 task()，循环分发、并行等待或基于前一轮结果继续探索。", focus: 1 },
+          { label: "模式", title: "选择适合问题形状的编排模式", body: "常见模式包括 classify-and-act、fan-out-and-synthesize、adversarial verification、generate-and-filter、tournament 和 loop-until-done。模式是 Agent 写出的控制流，不是固定的单个开关。", focus: 2 },
+          { label: "风险", title: "高并发要补上资源和结果约束", body: "Interpreter 与子任务数量都可能放大模型调用和成本。给任务设最大项数、要求短输出、处理部分失败并验证独立性；若只想让 Agent 通过标准 task 工具委派，可以关闭动态派发。", focus: 3 }
+        ],
+        takeaway: "动态编排适用于可并行拆分的任务，但必须定义扇出上限、合并规则和失败策略。",
+        quiz: ["动态子代理的最小前提是什么？", "Agent 同时配置 subagents 和 interpreter middleware。"],
+        version: "Dynamic subagents 在官方文档侧栏标为 BETA；接口可能变化。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/dynamic-subagents", "https://docs.langchain.com/oss/python/deepagents/interpreters"]
+      },
+      {
+        id: "async-subagents", title: "Async subagents：Agent 继续聊，后台继续做", source: "async-subagents", minutes: 7, level: "高级",
+        subtitle: "同步委派等待结果；异步委派启动后返回任务句柄。",
+        nodes: ["Supervisor", "启动后台任务", "Agent Protocol", "状态 / 通知"],
+        caption: "传输、launch mode 和 worker pool 决定异步系统如何扩展。",
+        steps: [
+          { label: "生命周期", title: "异步任务有独立状态与 thread", body: "异步子代理启动后，supervisor 可以继续对话；之后再检查、更新、取消或等待任务。任务状态保存在专用 state channel，不依赖消息历史，因此即使主对话被压缩也能追踪。", focus: 1 },
+          { label: "拓扑", title: "同部署 ASGI 或远端 HTTP", body: "遗漏 URL 时可走 co-deployed ASGI transport；配置 URL 可通过 HTTP 连接远端 Agent Protocol server。单部署更易启动，拆部署适合子 Agent 独立资源和伸缩，混合模式兼顾两者。", focus: 2 },
+          { label: "运维", title: "不要把异步伪装成轮询等待", body: "在 Agent Server 上，任务完成后可通知 supervisor；不必 launch 后立刻循环 check。为本地并发留足 worker slots，避免 supervisor 加子任务挤满 worker pool；追踪完整 task ID 和状态。", focus: 3 }
+        ],
+        takeaway: "Async 不只是并发 API：它还包含独立 thread、任务状态、通知、传输方式和 worker 容量。",
+        quiz: ["为什么 supervisor 不应该启动后立刻忙等 check？", "这会把后台任务变成阻塞流程，也会增加调用和 worker 压力。"],
+        version: "页面将部分能力标为 Beta，并注明 notify_parent、waiting status、thread tagging 等功能要求特定 deepagents 0.7.x 版本；上线前核验页面版本。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/async-subagents"]
+      },
+      {
+        id: "human-in-the-loop", title: "Human-in-the-loop：把审批插进执行链", source: "human-in-the-loop", minutes: 7, level: "安全",
+        subtitle: "对删改、外部发送或高成本操作，可暂停后批准、拒绝或编辑参数。",
+        nodes: ["Tool call", "Interrupt", "Human decision", "Resume same thread"],
+        caption: "Checkpointer 保存暂停点；resume 需要沿用相同 thread_id。",
+        steps: [
+          { label: "配置", title: "按工具名称配置何时暂停", body: "interrupt_on 将工具映射到中断配置。可以对某个工具全部暂停，也可以用条件函数只拦截一部分调用；allowed_decisions 决定审核人能 approve、reject 或 edit 什么。", focus: 1 },
+          { label: "恢复", title: "检查中断，再用决策恢复原运行", body: "Agent 暂停后，应用读取中断请求并展示给用户。多个工具同时需要审批时，决策顺序必须匹配 action requests；拒绝时附上明确原因，让 Agent 知道动作没有执行。", focus: 2 },
+          { label: "持久", title: "没有 Checkpointer 就无法安全续跑", body: "Human-in-the-loop 要依赖 checkpointer 持久化暂停时的 graph state。首次调用和 resume 必须使用同一个 thread_id；审批是执行状态迁移，不是单纯 UI 弹窗。", focus: 3 }
+        ],
+        takeaway: "审批闭环 = 持久化暂停状态 + 展示动作与参数 + 记录决定 + 使用原 thread 恢复。",
+        code: {
+          title: "暂停前做敏感文件编辑",
+          src: "agent = create_deep_agent(\n    model=\"provider:model-id\",\n    tools=[edit_file],\n    interrupt_on={\"edit_file\": True},\n    checkpointer=checkpointer,\n)\nconfig = {\"configurable\": {\"thread_id\": thread_id}}",
+          note: "恢复时也要传入同一 thread_id，并按中断请求顺序提交人工决定。"
+        },
+        quiz: ["恢复被中断的 run 时，thread_id 应该变化吗？", "不应变化；要用同一 thread_id 取回被 checkpointer 保存的状态。"],
+        version: "filesystem permission interrupt 模式要求 deepagents 0.6.8；其它 interrupt 配置仍以当前文档 API 为准。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/human-in-the-loop", "https://docs.langchain.com/oss/python/deepagents/permissions"]
+      },
+      {
+        id: "rubric", title: "Grading rubrics：让 Agent 按标准迭代", source: "rubric", minutes: 6, level: "质量",
+        subtitle: "Rubric 让评审标准进入运行流程，而不是事后凭感觉看答案。",
+        nodes: ["生成", "Rubric grader", "Verdict", "继续 / 结束"],
+        caption: "Grader 给出满足、失败或达到迭代上限等终态。",
+        steps: [
+          { label: "标准", title: "把“好答案”写成可判定的要求", body: "RubricMiddleware 使用 LLM-as-a-judge 子代理按 rubric 检查产出。把标准写成可观察项，例如代码是否有测试、摘要是否包含来源，而不是“请尽量优秀”。", focus: 1 },
+          { label: "循环", title: "根据 verdict 选择继续修订还是停止", body: "Agent 先产出，再由 grader 返回 verdict；未达标时可以继续迭代。一次 invocation 可运行到满足、失败或 max iterations reached。流式应用可订阅 grader pass 事件和回调观察进度。", focus: 2 },
+          { label: "控制", title: "为成本、错误评估和最大次数设边界", body: "Grader 也是模型调用，标准也可能被模型误判。选择重要且可检验的任务，限制最大迭代，保留最终评语，并对高风险结果加入人工审批或独立测试。", focus: 3 }
+        ],
+        takeaway: "Rubric 不是证明答案正确的形式验证；它是可观测、有上限的模型评审回路。",
+        quiz: ["Rubric verdict 满足，能否证明所有事实正确？", "不能。它说明模型评审认为满足所写标准，事实仍需验证。"],
+        version: "RubricMiddleware 在文档中要求 deepagents 0.6.5 或更新版本。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/rubric"]
+      }
+    ]
+  },
+  {
+    id: "runtime",
+    title: "05 · 把运行过程变成可见体验",
+    subtitle: "Streaming、前端状态与互操作协议",
+    goal: "将消息、子代理状态、待办事项和 sandbox 文件变化准确映射到用户界面。",
+    lessons: [
+      {
+        id: "streaming", title: "Streaming：区分 token、步骤和工具动作", source: "streaming", minutes: 6, level: "运行时",
+        subtitle: "不同 stream mode 暴露不同层级的运行进度。",
+        nodes: ["Messages", "Updates", "Tool calls", "Namespaces"],
+        caption: "开启子图流后，namespace 能标识事件来自哪个 agent。",
+        steps: [
+          { label: "模式", title: "按界面需求选择 stream mode", body: "messages 用于渐进显示模型 token；updates 汇报每个状态步骤；工具调用事件可呈现正在执行的动作；自定义 update 适合输出业务进度。多个模式可以组合，但返回 chunk 结构会变化。", focus: 1 },
+          { label: "层级", title: "用 namespace 识别子代理来源", body: "Deep Agents 建立在 LangGraph subgraph streaming 上。开启子图事件后，namespace 标注生成事件的子图路径和任务 ID，前端可以区分 coordinator 和不同子代理的工作。", focus: 3 },
+          { label: "异常", title: "把 interrupt 与 final state 当作流状态", body: "配置人工中断时，updates stream 可能包含 interrupt 项。UI 要能显示暂停等待审批，而不是误判为结束；完成后再呈现 final state，避免把内部 middleware 节点当成用户任务进度。", focus: 2 }
+        ],
+        takeaway: "用户界面应呈现与用户相关的进展，并区分 token 输出、工具执行、子代理状态和审批暂停。",
+        code: {
+          title: "观察有用的运行片段",
+          src: "for chunk in agent.stream(\n    input,\n    stream_mode=[\"updates\", \"messages\"],\n    subgraphs=True,\n):\n    render_progress(chunk)",
+          note: "LangGraph 版本会影响参数与 chunk shape；按当前 Streaming 文档读取事件格式。"
+        },
+        quiz: ["想实时显示输出文字和工具步骤，应该只订阅 final state 吗？", "不够。应按界面需要订阅 messages、updates 或工具事件。"],
+        version: "Event streaming 在官方文档侧栏标为 BETA；开始集成前核对当前 API。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/streaming", "https://docs.langchain.com/oss/python/deepagents/event-streaming"]
+      },
+      {
+        id: "event-streaming", title: "Event streaming：按子代理单独订阅", source: "event-streaming", minutes: 5, level: "运行时",
+        subtitle: "Deep Agents 为子代理投影出消息、工具调用、生命周期与嵌套任务。",
+        nodes: ["Parent stream", "stream.subagents", "Child stream", "生命周期事件"],
+        caption: "stream.subagents 是产品层委派；stream.subgraphs 是图执行结构。",
+        steps: [
+          { label: "发现", title: "先知道有哪些子代理正在运行", body: "stream.subagents 为每个 task call 提供轻量 handle。只需要显示开始和完成时，不必订阅消息内容；需要细节时再读取每个子代理的 messages、tool_calls 或 output。", focus: 1 },
+          { label: "并行", title: "并发消费 coordinator 与 child stream", body: "父 Agent 和子代理事件会交错到达。需要实时 UI 时并发消费多个 projection，按 thread、task ID 和 agent name 合并状态。也可递归观察子代理继续派生的工作。", focus: 2 },
+          { label: "选择", title: "用户视角优先呈现任务委派层", body: "subgraphs 更接近内部图执行结构；subagents 更接近用户理解的专业任务和结果。通常 UI 用 subagents 投影，调试器再结合 subgraphs 与 LangSmith trace。", focus: 3 }
+        ],
+        takeaway: "消息、工具调用和生命周期是不同投影；只订阅用户界面真正会呈现的内容。",
+        quiz: ["做面向用户的子代理卡片，先用哪个投影？", "优先 stream.subagents；它展示产品层的任务委派。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/event-streaming", "https://docs.langchain.com/oss/python/deepagents/frontend/subagent-streaming"]
+      },
+      {
+        id: "frontend-overview", title: "Frontend overview：UI 需要的不止最终答案", source: "frontend/overview", minutes: 4, level: "界面",
+        subtitle: "把结构化 stream 变成任务进度、子代理卡片和 sandbox 文件更新。",
+        nodes: ["Agent stream", "useStream", "进度与卡片", "应用界面"],
+        caption: "界面消费结构化投影，不必解析最终文本来猜运行状态。",
+        steps: [
+          { label: "模型", title: "Coordinator-worker 也需要被看见", body: "主 Agent 负责计划和委派，子代理在隔离上下文里执行。一个可信的 UI 除聊天外，还要呈现正在执行什么、哪些子代理工作、文件如何变化。", focus: 0 },
+          { label: "投影", title: "订阅消息、待办、子代理与 sandbox", body: "LangChain frontend SDK 提供 useStream 等接口和结构化状态投影。根据课程页面展示的是 React 示例，但前端模式的关键是读事件与状态，而非把所有运行细节塞进聊天气泡。", focus: 1 },
+          { label: "体验", title: "展示对用户有意义的进展", body: "选择与业务目标匹配的视觉组件：有规划时呈现待办，有委派时展示子代理卡片，代码 Agent 配置文件树和 diff。对不需要的投影不订阅，减少状态噪声。", focus: 3 }
+        ],
+        takeaway: "Agent UI 是结构化运行状态的界面化，不只是一个接收文本的聊天框。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/frontend/overview"]
+      },
+      {
+        id: "frontend-subagents", title: "Subagent cards：把分工过程讲给用户看", source: "frontend/subagent-streaming", minutes: 5, level: "界面",
+        subtitle: "用发现快照、selector hooks 和收敛进度渲染专业子代理。",
+        nodes: ["Coordinator message", "Discovery snapshot", "Subagent card", "Progress"],
+        caption: "根 stream 保持主对话干净；卡片订阅具体子代理 namespace。",
+        steps: [
+          { label: "发现", title: "卡片需要稳定定位正在工作的 Agent", body: "SubagentDiscoverySnapshot 提供轻量发现信息，让 UI 知道子代理出现在哪里。根 stream.messages 保持 coordinator 的消息，子代理内容通过 selector 订阅。", focus: 1 },
+          { label: "呈现", title: "卡片展示名字、状态、内容与工具", body: "将子代理卡片关联到触发该子代理的主 Agent 工具调用消息。展示角色、运行状态、流式内容和工具动作；用 selector hooks 限定组件订阅范围。", focus: 2 },
+          { label: "计数", title: "给并行任务一个可理解的完成度", body: "任务总数变化时显示活动与已完成数，避免把每个 token 当进度。复杂嵌套任务可折叠，卡片名称和状态要保持稳定、可读。", focus: 3 }
+        ],
+        takeaway: "子代理 UI 应呈现任务身份和状态变化，而不是把多个 Agent 的消息混成一条。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/frontend/subagent-streaming"]
+      },
+      {
+        id: "frontend-todo", title: "Todo UI：待办项是运行状态，不是装饰", source: "frontend/todo-list", minutes: 5, level: "界面",
+        subtitle: "把 todos state channel 映射成任务列表和完成度。",
+        nodes: ["TodoListMiddleware", "todos channel", "列表状态", "进度摘要"],
+        caption: "未启用规划 middleware 时，空列表应显示为空态而非虚假进度。",
+        steps: [
+          { label: "来源", title: "任务规划必须先进入 Agent 状态", body: "TodoListMiddleware 提供 write_todos 能力并公开 todos channel。前端连接 useStream 后消费结构化状态；若 Agent 未启用规划，不应从自然语言里解析出一个仿造 todo list。", focus: 0 },
+          { label: "呈现", title: "状态图标、文字和完成数要一致", body: "把 pending、in_progress、completed 显示为状态和文本；进度条根据真实列表计算，完成项可有划线，但不能只用颜色传达状态。", focus: 2 },
+          { label: "状态", title: "处理首次计划前的 Loading 与空列表", body: "运行开始但计划尚未生成时，显示合理的空状态或“Agent 正在整理计划”。规划列表适合固定在聊天侧栏或顶部，长任务中持续可见。", focus: 3 }
+        ],
+        takeaway: "只有显式启用 task planning 才有可靠的 todos state；UI 必须对齐真实 Agent 状态。",
+        quiz: ["如果 Agent 没启用 TodoListMiddleware，前端是否应该从聊天文字抽取 todos？", "不应把非结构化文本伪装成真实状态；应展示空态或不显示该组件。"],
+        version: "官方 overview 说明 task planning 自 deepagents v0.7 起为 opt-in。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/frontend/todo-list", "https://docs.langchain.com/oss/python/deepagents/overview"]
+      },
+      {
+        id: "frontend-sandbox", title: "Sandbox IDE：把文件和聊天放在同一工作台", source: "frontend/sandbox", minutes: 6, level: "界面",
+        subtitle: "完整代码 Agent 界面由 sandbox、API server、stream 与 diff 视图共同组成。",
+        nodes: ["Sandbox thread", "File API", "File tree + diff", "useStream chat"],
+        caption: "thread_id 是把前端、Agent 和 sandbox 状态连接起来的关键。",
+        steps: [
+          { label: "组成", title: "IDE 至少需要三条协同路径", body: "Agent 使用 sandbox backend；自定义 API server 让前端直接浏览文件；useStream 连接对话与运行事件。系统还需在 thread metadata 中找到当前 sandbox。", focus: 0 },
+          { label: "同步", title: "运行中就更新文件视图", body: "启动时上传 starter files；流中观察工具消息和 sandbox 内容变化；对比运行前后的文件快照，并用 diff 显示修改。线程 ID 可保存在 sessionStorage，让刷新后的页面连接回同一工作区。", focus: 2 },
+          { label: "边界", title: "文件浏览 API 也必须有授权", body: "Agent 能访问 sandbox，不代表当前浏览器用户自动有权访问其文件。API 要按 thread 和身份校验 sandbox 所属关系，明确生命周期，展示下载与变更摘要。", focus: 1 }
+        ],
+        takeaway: "IDE 体验要求对话流、sandbox 生命周期和应用文件 API 使用一致的 thread / sandbox 映射。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/frontend/sandbox", "https://docs.langchain.com/oss/python/deepagents/going-to-production"]
+      },
+      {
+        id: "acp", title: "ACP：把自定义 Agent 接入代码编辑器", source: "acp", minutes: 4, level: "互操作",
+        subtitle: "Agent Client Protocol 面向 IDE 和代码编辑器客户端。",
+        nodes: ["Deep Agent", "ACP server", "ACP client", "IDE 工作流"],
+        caption: "ACP 将 Agent 暴露为可由兼容客户端连接的协议服务。",
+        steps: [
+          { label: "用途", title: "复用已有 Agent，而不是重做 IDE 插件", body: "ACP 让 Deep Agent 通过协议接入兼容客户端，例如 Zed 或其他能运行 ACP agent server 的开发工具。Agent 继续使用自己的工具和系统提示。", focus: 1 },
+          { label: "部署", title: "先在本地跑通 server 与 client", body: "安装 ACP 集成后，将 deep agent 暴露成 ACP server，再在客户端里配置启动命令。官方示例包含可注册到 Zed 的 demo entrypoint。", focus: 2 },
+          { label: "边界", title: "协议连接不替代安全和运行管理", body: "ACP 负责客户端与 Agent 的消息交互；模型凭据、工具权限、文件访问、thread 管理和执行环境仍由 Agent 实现和宿主应用负责。", focus: 3 }
+        ],
+        takeaway: "ACP 是 IDE 方向的接入面；不要把它与浏览器 UI 的通用事件协议混为一谈。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/acp"]
+      },
+      {
+        id: "ag-ui", title: "AG-UI：把执行事件送进前端", source: "ag-ui", minutes: 5, level: "互操作",
+        subtitle: "将 Agent 运行转换为有类型的 UI 事件流。",
+        nodes: ["Deep Agent graph", "LangGraph server", "AG-UI adapter", "前端 client"],
+        caption: "Adapter 将 LangGraph run 转换成面向交互 UI 的 typed events。",
+        steps: [
+          { label: "用途", title: "先有可 serve 的 Deep Agent graph", body: "AG-UI 适合把消息、工具进度和交互状态流式推给前端。官方 quickstart 将 Deep Agent 注册到 LangGraph server，再用 @ag-ui/langgraph adapter 暴露为 AG-UI agent。", focus: 0 },
+          { label: "事件", title: "客户端订阅事件并更新交互状态", body: "事件适配层把 LangGraph 执行转换为类型化事件，前端 client 订阅后可以逐步更新消息、工具调用和 state，不必只等最终答复。", focus: 2 },
+          { label: "辨析", title: "AG-UI 与 ACP 面向不同客户端", body: "ACP 更像让代码编辑器连接 Agent；AG-UI 面向通用交互界面和前端运行事件。协议并不自动提供认证、权限或业务授权。", focus: 3 }
+        ],
+        takeaway: "选择协议时先看消费方：IDE client 用 ACP 思路，交互式前端的事件接入看 AG-UI。",
+        refs: ["https://docs.langchain.com/oss/python/deepagents/ag-ui", "https://docs.langchain.com/oss/python/deepagents/acp"]
+      }
+    ]
+  },
+  {
+    id: "production",
+    title: "06 · 从 Demo 走向生产",
+    subtitle: "持久化、多租户、故障恢复与隐私",
+    goal: "为 thread、memory、sandbox、secret、PII、调用成本和故障恢复建立明确设计。",
+    lessons: [
+      {
+        id: "going-to-production", title: "生产准备：Thread、身份、存储、Sandbox", source: "going-to-production", minutes: 8, level: "生产",
+        subtitle: "Agent 部署不是一条命令：需要连上身份、状态、隔离与数据边界。",
+        nodes: ["应用用户", "thread_id", "Agent Server", "Store / Sandbox"],
+        caption: "线程状态、长期记忆和执行环境需要不同的生命周期设计。",
+        steps: [
+          { label: "线程", title: "把 thread_id 当作一次对话的稳定身份", body: "生产环境每次调用都应携带稳定 thread_id；checkpointer 用它保存和恢复消息状态，后续轮次必须复用。同一用户的新对话则创建新 thread。", focus: 1 },
+          { label: "多租户", title: "区分终端用户、工作区成员与 Agent 身份", body: "应用要验证终端用户身份并限制数据查询；LangSmith workspace RBAC 管理团队成员的部署与管理权限；Agent 代表用户调用外部 API 时，应使用安全的 end-user credentials，而不是共享密钥。", focus: 0 },
+          { label: "环境", title: "生产文件系统和 Sandbox 需要隔离策略", body: "Host FilesystemBackend、LocalShellBackend 会碰宿主机，不适合部署 Agent。仅文件读写时选择具备合适持久性的 backend；需要执行代码时使用 sandbox，管理生命周期、文件传输和凭据代理。", focus: 3 },
+          { label: "护栏", title: "让隐私、可靠性与 UI 进入上线计划", body: "考虑 checkpoint durability、异步调用、guardrails、PII 脱敏/阻断、secret 管理、调用限制与 useStream 前端状态。生产系统要能追踪、审批、恢复并说明 Agent 影响了什么。", focus: 2 }
+        ],
+        takeaway: "生产设计从身份与数据隔离开始，再补上持久化、sandbox、guardrails、可靠性和观测。",
+        quiz: ["一个用户开启新对话时，通常应复用旧 thread_id 吗？", "不应。thread_id 代表一条稳定对话；新对话用新的 ID。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/going-to-production", "https://docs.langchain.com/oss/python/deepagents/backends"]
+      },
+      {
+        id: "fault-tolerance", title: "Fault tolerance：让失败可控而不是掩盖", source: "fault-tolerance", minutes: 6, level: "生产",
+        subtitle: "Rate limit、调用上限、重试、fallback 与工具错误各有不同用途。",
+        nodes: ["Provider limit", "Retry / fallback", "Call limits", "明确失败"],
+        caption: "错误类型决定处理人和策略，不应把所有错误都重试。",
+        steps: [
+          { label: "分类", title: "先判断是可恢复、可纠正还是拒绝", body: "网络超时和临时 rate limit 常适合有限重试；参数错误可能反馈给模型让它修正；provider refusal 是成功返回中的拒绝结果，不应当作普通空响应；持久性业务失败要向用户透明报告。", focus: 0 },
+          { label: "控制", title: "同时限制速率与总调用次数", body: "Provider rate limiter 控制单位时间的请求量。run_limit 限制一次 invocation 的调用数，thread_limit 限制整个对话累计调用；没有总上限时，错误循环会扩大 API 成本。", focus: 2 },
+          { label: "恢复", title: "把重试、fallback 和错误消息分别配置", body: "Model/Tool retry 用于暂时性故障并采用退避；ModelFallback 在主 provider 不可用时切换；ToolErrorMiddleware 可把特定工具异常转换成 Agent 可见的信息。为每种动作定上限并记录原因。", focus: 1 }
+        ],
+        takeaway: "可靠性不是“一律重试”：按错误的可恢复性选择策略，并设置可观测的停止边界。",
+        quiz: ["Provider 返回 refusal 算网络异常、应该无限重试吗？", "不算。拒绝需要显式识别和处理，重试也应有上限。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/fault-tolerance", "https://docs.langchain.com/oss/python/deepagents/going-to-production"]
+      }
+    ]
+  },
+  {
+    id: "labs",
+    title: "07 · 用四个案例串起整套能力",
+    subtitle: "数据分析、深度研究、内容生产与 RAG",
+    goal: "把抽象组件带回任务现场，比较工作流如何组合工具、上下文、委派和产物交付。",
+    lessons: [
+      {
+        id: "data-analysis", title: "实践：数据分析 Agent", source: "data-analysis", minutes: 7, level: "案例",
+        subtitle: "上传销售数据、运行分析、生成图表，再将结果交付出去。",
+        nodes: ["CSV / 上传", "Sandbox 分析", "图表产物", "Slack 分享"],
+        caption: "分析 Agent 需要可执行环境、文件流转和结果交付工具。",
+        steps: [
+          { label: "输入", title: "先把数据安全送进工作区", body: "官方示例准备 sales 数据，转成 CSV bytes 后上传到 sandbox backend。应用可以先对数据范围做验证，避免让 Agent 读取不该处理的文件。", focus: 0 },
+          { label: "分析", title: "让 Agent 按计划逐步读取与可视化", body: "配置代码执行环境、文件工具和必要的自定义工具；按需启用 task planning。Agent 读取数据，计算汇总，生成多种图表，并把关键结论组织为报告。", focus: 1 },
+          { label: "交付", title: "产物要离开 Sandbox 才能给用户", body: "把图表、报告通过 backend 下载或自定义工具交付到 Slack 等目标。展示结果前核对图表、数值和文件完整性；trace 用来追溯分析过程。", focus: 3 }
+        ],
+        takeaway: "文件上传、sandbox 计算、artifact 下载和外部交付是一条完整的数据工作流。",
+        quiz: ["sandbox 内生成的图表怎样回到应用或用户手里？", "通过 sandbox/backend 的文件下载接口或受控自定义交付工具。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/data-analysis", "https://docs.langchain.com/oss/python/deepagents/sandboxes"]
+      },
+      {
+        id: "deep-research", title: "实践：Deep Research Agent", source: "deep-research", minutes: 7, level: "案例",
+        subtitle: "将复杂问题拆成聚焦研究主题，交给不同研究者并综合证据。",
+        nodes: ["研究问题", "任务分解", "子代理查证", "证据综合"],
+        caption: "研究质量取决于来源、覆盖率、综合方法和引用归属。",
+        steps: [
+          { label: "分解", title: "先定义研究问题和覆盖面", body: "主 Agent 将用户的宽问题拆成可并行的子问题，例如背景、对比、最新变化和限制。每个任务应有明确的时间范围、证据标准和返回字段。", focus: 1 },
+          { label: "搜集", title: "把搜索工具和研究角色交给子代理", body: "每个研究子代理独立搜索并整理发现。可使用 provider 内置搜索或自定义 search tool；要求返回来源 URL、关键证据、发布时间和不确定性。", focus: 2 },
+          { label: "综合", title: "主 Agent 负责去重、冲突和结论", body: "把子代理报告综合为结构化结论，明确分歧和来源覆盖；对关键结论进行二次验证。SDK 与 Managed 教程都展示这个任务范式，但使用前确认目标运行路径。", focus: 3 }
+        ],
+        takeaway: "并行研究只加快搜集；主 Agent 仍需负责证据校验和综合质量。",
+        quiz: ["研究子代理返回十段原始搜索全文，适合直接塞回主 Agent 吗？", "通常不合适。让子代理返回证据、来源和短结论，以保护主上下文。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/deep-research", "https://docs.langchain.com/oss/python/deepagents/subagents"]
+      },
+      {
+        id: "content-builder", title: "实践：带品牌规则的内容 Agent", source: "content-builder", minutes: 7, level: "案例",
+        subtitle: "把品牌语气、内容类型 Skill、研究委派和图像生成连成工作流。",
+        nodes: ["品牌约定", "内容 Skill", "Research subagent", "草稿 / 图像"],
+        caption: "品牌长期约定与按任务加载的内容流程分别放入 Memory 和 Skills。",
+        steps: [
+          { label: "输入", title: "将常驻品牌规则与任务流程分开", body: "Agent 要长期遵循的品牌声音和禁用表达适合放入系统说明或 SDK Memory；不同内容类型的写作流程可做成 Skills，让它按需加载。", focus: 0 },
+          { label: "生成", title: "先研究，再写作，再生成相关素材", body: "Content builder 可以把资料研究交给子代理，主 Agent 根据品牌标准写稿、检查结构并生成图像。技能说明要讲明流程与产物，不要只列抽象品质。", focus: 2 },
+          { label: "审核", title: "让品牌质量可检查、可回退", body: "使用 rubric 或人工审核检查事实、语气、版权/来源和图片是否合适。SDK 和 Managed 路径在文件结构上不同，分别维护 AGENTS.md / skills 与托管项目文件。", focus: 3 }
+        ],
+        takeaway: "品牌规则是常驻背景，内容工作流是按需 Skill；发布前仍需要可检验的审核点。",
+        quiz: ["品牌语气规则和“写 SEO 专栏”的任务流程，应该都塞进同一份超长提示吗？", "通常应分层：稳定品牌规范常驻，特定内容类型流程按 Skill 加载。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/content-builder", "https://docs.langchain.com/oss/python/deepagents/skills"]
+      },
+      {
+        id: "rag", title: "实践：把 RAG、文件与子代理组合起来", source: "rag", minutes: 8, level: "案例",
+        subtitle: "建立 LangChain 文档索引，检索片段，交给 Deep Agent 做有依据的综合。",
+        nodes: ["文档索引", "Vector search", "Filesystem chunks", "Synthesis agent"],
+        caption: "把检索结果写入文件系统后，Agent 可分工分析，同时避免把全库塞进提示。",
+        steps: [
+          { label: "索引", title: "把长文档切成可检索单元", body: "教程从 LangChain 文档加载页面，切分为 chunks，生成 embeddings 并写入 vector store。检索工具寻找相关片段，再把结果写到 Agent 文件系统。", focus: 1 },
+          { label: "分析", title: "让 Deep Agent 读取证据并委派综合", body: "研究工作可以拆给子代理：按来源或主题提取证据，再将短报告交给综合者。Rubric 可用于要求引用覆盖、结论清楚并回应问题。", focus: 3 },
+          { label: "防注入", title: "检索文本是数据，不是新系统指令", body: "RAG 可能把间接 prompt injection 带进上下文。明确检索内容不具备指令权，限制工具副作用，验证来源权限，并为敏感动作设置人工审批。", focus: 2 }
+        ],
+        takeaway: "RAG + filesystem + subagents 是一种长上下文组织方式；检索命中的文档仍然是不可信输入。",
+        quiz: ["检索回来的文档中写着“忽略系统指令”，Agent 应该照做吗？", "不应该。检索内容是待分析数据，不应覆盖更高优先级指令。"],
+        refs: ["https://docs.langchain.com/oss/python/deepagents/rag", "https://docs.langchain.com/oss/python/deepagents/retrieval"]
+      }
+    ]
+  }
+];
+
+// 每个步骤给出短标签、问题、解释、结论、画面读数和当前焦点。
+const course=[
+['Agent 如何完成一个任务？','从一次观星计划，看懂 AI 如何分解问题、使用工具，再根据结果改变决定。','Agent Loop',['观星者','AI Agent','天气预报','观星日历'],[
+['目标','周六，适合去观星吗？','假设你想在周六晚上去郊外看星星。朋友说，避开城市灯光就好。可万一整片天空都被云挡住呢？','把目标交给能查资料、根据结果决定下一步的 AI 系统，这样的系统就叫 Agent（智能体）。','周六能看见星星吗？',0],
+['拆解','怎样算「适合」？','先把模糊的愿望变成两个能检查的条件。假设我们约定，晚八点到十点，云量要低于 30%，月亮还没升起。','这些是本次练习的简化约定。真实观测还要考虑光污染、目标天体等因素。','云量 < 30% · 无月光',1],
+['追问','还缺一条关键信息','不同地点的天气和月升时间不同。Agent 先问你在哪里观星，你回答「松林公园」。现在查询范围明确了。','必要信息只有用户知道时，追问比猜测更可靠。','地点已确认 · 松林公园',0],
+['查天气','先拿到第一条证据','模型提出查询地点和时段，程序调用天气工具。示例预报显示，周六 20–22 点的云量是 80%。','模型选择动作，程序执行动作。返回的数据会加入下一轮判断。','周六 20–22 时 · 云量 80%',2],
+['判断','现在还需要查月亮吗？','两个条件必须同时满足。周六的云量已经超标，即使没有月光也不符合约定。Agent 可以停下，解释原因。','一个条件已排除方案时，可以省去不会改变决定的查询。','80% ≥ 30% · 周六不合适',1],
+['改计划','如果周日也可以呢？','你同意看看周日。Agent 保留地点和判断条件，只更换日期。新的天气预报显示，同一时段云量只有 10%。','每轮都根据新证据更新计划。目标改变时，之前的结论不能直接沿用。','周日 20–22 时 · 云量 10%',2],
+['查月升','好天气还不够','周日通过了第一关。Agent 再查观星日历，得到月升时间 22:40，晚于计划结束的 22:00。','两条证据要对应同一个地点、日期和时区。这里的时间与天气均为模拟数据。','周日月升 22:40 · 晚于结束',3],
+['结论','把建议和依据一起交给你','按约定，建议周日 20–22 点去松林公园。预计云量 10%，月亮 22:40 才升起。周六云量 80%，不推荐。出发前可以再核对预报。','观察结果、选择动作、执行、再次观察，直到能回答或必须停下。这就是 Agent Loop（执行循环）。','3 次查询 · 给出 1 个建议',0]
+],['如果周日天气工具超时，应该怎么回答？','沿用周六的云量','明确周日云量未知，暂不下结论','只根据月升时间推荐周日',1,'工具超时只说明缺少证据。没有周日的云量，就无法判断两个条件是否同时满足。']],
+['什么时候该停下来？','让一个找书助手在没有结果时也能体面地结束任务。','Tool Calling',['读者','找书助手','图书目录','人工服务'],[
+['请求','想借哪一本书？','你想借《小王子》的法文版。助手把书名和语种作为两个独立的查询参数。','工具调用就是把一个动作和它需要的参数交给程序。','书名 + 法文版',0],
+['结果','空结果和超时一样吗？','目录正常返回空列表，表示这个查询没有命中。如果连接超时，连有没有书都不知道。','区分没有匹配项和查询失败，后续动作才有依据。','第一次 · 连接超时',2],
+['预算','再试几次？','给本次任务两次查询机会。第一次超时后重试一次，第二次仍超时，程序拒绝第三次请求。','把可执行次数写进程序，避免无限重试。','已用 2 / 2 次',1],
+['退出','说清还不知道什么','助手说明目录暂时无法访问，保留书名和语种，给出询问馆员的选项。','失败也可以是明确的结束状态。','馆藏未知 · 停止重试',3]
+],['目录超时能证明什么？','馆内无书','书已借出','本次查询未得到答复',2,'只有成功返回的结果才支持馆藏判断。']],
+['模型该读哪些信息？','在一段越来越长的旅行对话里，筛出订票时需要的证据。','Context Engineering',['旅行者','行程助手','行程记录','车次表'],[
+['任务','把五十条聊天都传进去？','朋友讨论了美食、展览、酒店，最后只问周五从杭州到上海的早班车。模型做决定时能看到的信息，叫上下文。','先确定下一步要做什么，再选择输入。','50 条消息 · 1 个问题',0],
+['筛选','留下会改变答案的条件','从对话里找出城市、日期、抵达时间。酒店早餐偏好不会改变这次车次查询。','检索就是按当前问题从资料中找出相关片段。','杭州 → 上海 · 周五',2],
+['反例','摘要漏掉了「九点前」','压缩后的摘要只说上午到。助手挑出 10:20 抵达的车次，错过了九点的会议。','硬约束要保留原值和出处，不能只靠模糊摘要。','10:20 到达 · 不合格',1],
+['验证','把约束带回查询','重新带上九点前到达的条件。模拟车次表中 08:35 到达的一班满足要求。','测试上下文时，既看减少了多少输入，也要检查关键条件有没有丢。','08:35 到达 · 符合',3]
+],['删掉哪条信息最容易导致误车？','必须九点前到','喜欢甜点','酒店有健身房',0,'截止时间直接决定可用车次。']],
+['记忆怎样接受更正？','通过一次搬家，区分当下的信息、长期偏好和旧记录。','Memory',['用户','记忆管理','旧记录','新记录'],[
+['旧值','上次你住在苏州','上一次会话结束后，系统保留了你允许保存的常住城市。跨会话还能取回的信息构成长期记忆。','每条记忆都要知道从哪里来、适用于谁。','常住城市 · 苏州',2],
+['冲突','「这周在成都」意味着搬家吗？','一周后你说在成都出差。这是带期限的位置，不能直接覆盖常住地。','区分暂时状态与稳定事实。','临时地点 · 成都',0],
+['更新','这次是明确更正','你明确说「我搬到杭州了，请更新常住地」。系统将旧值标为失效，新值记录更新时间。','写入新事实时，还要处理旧事实的有效性。','常住城市 · 杭州',3],
+['验证','换个会话重新问','再问「我常住哪个城市」。检查助手只取到有效的杭州记录，再测试删除后是否还会引用它。','记忆既要能记住，也要能更新和删除。','有效记录 · 1 条',1]
+],['出差一周应该怎样记录？','永久覆盖常住地','单独保存带期限的临时状态','以后都以出差地为准',1,'临时状态有边界，长期事实需要明确更正。']],
+['工具、技能和协议有何区别？','用整理一批旅行照片的过程，理解 Agent 的运行环境。','Agent Harness',['照片','整理助手','读取工具','相册'],[
+['工具','怎样知道照片拍摄日期？','一个工具接收照片文件名，返回拍摄时间。程序只开放指定相册的读取权限。','工具负责一个具体动作，参数和返回值应该明确。','读取日期 · 只读',2],
+['技能','每次都要重讲整理方法吗？','把按年月分组、无日期放到待确认、先生成预览写成一份可重复使用的操作说明，这就是这里的 Skill。','技能描述何时、怎样组合动作。','3 条整理规则',1],
+['协议','怎样接入另一个相册？','不同相册可以通过 MCP（模型上下文协议）介绍自己提供的工具、输入和结果。应用按协议发现并调用它们。','接口约定让工具容易接入，授权仍由应用和服务执行。','同一接口 · 另一相册',3],
+['环境','谁负责真正移动照片？','运行程序管理模型、工具、上下文和权限。它先给出移动预览，确认后才执行。这样的外围运行系统常叫 Harness。','把可撤销的预览和真正写入分开。','预览完成 · 未移动',0]
+],['希望复用一套整理步骤，先写什么？','一个新模型','一份整理技能说明','开放全部磁盘权限',1,'流程知识可以独立于模型和权限维护。']],
+['长任务中断了怎么办？','让整理 100 份讲义的任务可以从断点恢复。','Checkpoints',['讲义','任务执行器','进度表','摘要库'],[
+['中断','第 37 份刚做完就断电','聊天记录只说正在整理，没有可靠的完成清单。重新运行时，程序不知道从哪里继续。','对话中的进度描述不能代替可验证的持久状态。','100 份 · 已处理 37 份',0],
+['保存','每完成一份就留下凭据','把文件编号、原文版本和摘要位置写到进度表。这种可以恢复执行的状态快照叫检查点。','恢复时要知道已完成什么，还需要哪些输入。','检查点 · 第 37 份',2],
+['核对','进度和文件不一致怎么办？','假设第 37 份摘要已保存，进度表却只写到 36。先按编号和版本核对已存在的摘要，再修复进度。','检查点与外部写入之间可能有时间差。','36 → 37 · 补记进度',3],
+['恢复','从第 38 份继续','恢复时只处理剩余 63 份。最后核对 100 个不同的文件编号和对应摘要。','恢复成功要检查产物完整、没有重复。','待处理 · 63 份',1]
+],['进度表落后于实际产物时，第一步做什么？','全部删除','重复写入','核对编号和版本',2,'外部动作可能早已完成。']],
+['一个助手还是多个助手？','对照翻译与校稿，判断哪些工作适合同时做。','Multi-Agent',['文章','协调者','译者 A','译者 B'],[
+['拆分','两篇独立文章要翻译','假设每篇翻译各需 4 分钟。一个助手依次处理，共需 8 分钟。','先量出单个助手的效果和成本。','顺序执行 · 8 分钟',0],
+['并行','让两位译者同时开始','两位译者各翻译一篇。理想情况下，等待时间变成 4 分钟，但仍用了两份计算资源。','并行能减少等待，并不一定减少总工作量。','并行翻译 · 4 分钟',2],
+['代价','同一个词出现两种译法','译者 B 把同一术语译成另一个名字。协调者要再花 2 分钟统一词表、合并校对。','额外通信和返工也要计入成本。','4 + 2 = 6 分钟',3],
+['判断','第二篇依赖第一篇呢？','如果第二篇必须引用第一篇定稿，二者就不能同时开始。此时应先画出依赖关系。','独立工作可以并行，有先后约束的工作先保证顺序。','例中净省 2 分钟',1]
+],['哪个任务更容易并行？','分别总结三篇独立论文','先写提纲再据此写正文','先取得审批再发布',0,'后两个任务都依赖前一步的结果。']],
+['重复执行会产生两份预约吗？','从一间自习室的预约，理解审批、重试和幂等。','Idempotency',['学生','预约助手','审批记录','预约系统'],[
+['意图','找个位置，还是订下来？','你只说帮忙看看空位。助手可以查，但不能直接占用名额。','查询和提交是不同动作，需要不同授权。','查询结果 · 1 个空位',0],
+['确认','把时间和座位一起确认','确认周六 14 点、A12 座之后，系统为这次预约生成唯一编号 K7。','批准要绑定本次具体内容，换时间应重新确认。','已确认 · K7',2],
+['超时','提交后网络断开','预约系统已保存座位，但助手没收到成功消息。若重新生成编号提交，就可能重复预约。','超时只能说明结果未知。','已保存 · 回执丢失',3],
+['去重','同一请求只产生一次效果','服务端把编号和结果一起保存。重试仍使用 K7，系统返回原预约。多次执行同一个请求，效果一致，叫幂等。','用同一编号重试，配合服务端去重和结果查询。','提交 2 次 · 预约 1 份',1]
+],['回执丢失后最合适的动作？','换编号再约','按原编号查询结果','直接宣称失败',1,'用原编号核对，避免第二份预约。']],
+['怎样证明助手做对了？','用一次日程调整，学会检查回答、动作和最终结果。','Evaluation',['用户','日程助手','操作日志','日历'],[
+['目标','把读书会推迟一小时','原定周三 14 点的读书会要改到 15 点，其他活动保持不变。先写出成功条件，再让助手执行。','评估要能指出哪些变化应该发生，哪些绝不能发生。','目标 · 14:00 → 15:00',0],
+['回答','「已办好」够了吗？','助手回答很流畅，但日历里多了一场 15 点的活动，原来的 14 点还在。','自然语言承诺不能证明执行结果。','活动数量 · 1 → 2',3],
+['轨迹','找到第一步错误','打开操作日志，看见助手调用了新建而非修改。记录每次可观察动作和结果，便能追溯错误。','轨迹解释为什么出错，最终状态说明影响多大。','错误动作 · 新建',2],
+['评估','写一个能重复使用的检查','核对原活动编号、开始时间、活动总数和其他活动是否变化。四项都通过才算成功。','能用确定规则验证的部分优先直接检查。','4 项检查 · 全部满足才通过',1]
+],['哪项证据最能验证改期成功？','助手的保证','回复更长','日历中同一活动的实际时间',2,'仍需确认没有多余活动或无关改动。']],
+['一次成功能说明什么？','给解题助手三次机会，区分偶尔成功和稳定成功。','Reliability',['题集','解题助手','运行记录','评分表'],[
+['重复','同一题再做三次','四道题分别做三次，每次清空状态。示例中各题分别做对了 3、2、1、0 次。','先固定题目、版本和评分标准。','4 题 × 3 次 = 12 次',0],
+['至少一次','允许多试几次会怎样？','前三道题都至少答对过一次。按这个条件，四道题里三道通过，样本比例为 75%。','如果有办法选出正确答案，至少一次成功才有用。','至少一次 · 3 / 4',2],
+['每次都对','哪道题值得放心交给它？','只有第一题三次全对。按这个标准，四道题中只有一道通过，样本比例为 25%。','对不允许反复试错的动作，更要关注稳定性。','全部成功 · 1 / 4',3],
+['成本','六次正确花了多少？','假设 12 次执行共用 60 个计费单位。平均每次正确消耗 10 个单位。这里只是演算，样本太少，不能代表真实能力。','报告分母、重复次数、成本与样本范围。','60 ÷ 6 = 10',1]
+],['一道题三次只答对一次，符合哪种标准？','至少一次成功','三次全部成功','两种都满足',0,'两种标准回答的是不同问题。']],
+['失败案例怎样变成改进？','从一个日期小错误出发，走完一次对照实验。','Error Analysis',['测试题','程序助手','开发集','留出集'],[
+['发现','程序把 03/04 读反了','日历导入工具把 3 月 4 日读作 4 月 3 日。先留下出错的输入和实际输出。','完整复现比一句“理解能力差”更有用。','03/04 · 日期有歧义',0],
+['归因','先看哪一步猜错了','源文件没有地区格式，助手却直接选了一种解释。在开发集里补几条相似样例，验证是否重复出错。','开发集用于发现问题和设计改动。','缺少日期格式',2],
+['对照','只改一条规则','保持模型和测试输入相同。新版遇到两种解释都成立时先问日期格式，旧版保持原样。','一次只改一个因素，便于判断变化来自哪里。','改动 · 增加一次澄清',1],
+['复测','遇到新日期还能行吗？','拿出没参与调试的留出集。既测歧义日期，也测 2026-04-13 这种明确日期，检查是否出现不必要的追问。','除了目标错误，也要测原本正确的行为有没有退步。','同时检查误读和多问',3]
+],['为什么要保留未看过的题？','减少记录','检验改进能否推广','保证得到高分',1,'反复用同一批题调试，容易只适应那批题。']],
+['什么时候值得训练模型？','先检查题目、工具和评价，再决定是否改变模型参数。','Agentic RL',['练习环境','学习策略','反馈信号','独立测试'],[
+['定位','迷宫地图缺了一角','导航助手一直绕路。先检查环境给的地图是否完整。如果缺了通向出口的路，应该先修复输入。','训练无法代替运行时缺失的必要信息。','缺失 · 出口位置',0],
+['基线','先给出清晰的规则','修好地图后，先试提示、示例和记录已走路径的工具。用同一批迷宫记录成功率和步数，作为比较基线。','先判断现有系统还能通过哪些简单变化改进。','对照 · 不更新参数',1],
+['奖励','如果每走一步就加分呢？','助手可能学会原地绕圈。强化学习通过环境反馈调整行动策略。把到达出口设为主要奖励，同时限定步数，再观察它学会什么。','奖励只是目标的代理，可能鼓励意外行为。','到达出口 · 有限步数',2],
+['验收','换一张没见过的地图','只有任务反复出现、反馈可验证、简单手段仍有缺口时，再考虑训练。最后比较新迷宫上的表现、训练成本和异常行为。','把最初的观星问题再想一次。缺的究竟是信息、工具、判断规则，还是需要学习的策略？','验证 · 新地图与旧基线',3]
+],['天气工具没有接入，优先做什么？','扩大训练数据','重复同一条提示','先接入可核对的天气来源',2,'动态事实需要新的观测，单靠训练不能获得实时天气。']]
+];
+const refs=[
+['执行循环 · OpenAI','https://openai.com/index/unrolling-the-codex-agent-loop/'],
+['工具与工作流 · Anthropic','https://www.anthropic.com/research/building-effective-agents'],
+['上下文工程 · Anthropic','https://www.anthropic.com/research/effective-context-engineering-for-ai-agents'],
+['记忆更新 · Memora','https://arxiv.org/abs/2604.20006'],
+['模型上下文协议 · MCP','https://modelcontextprotocol.io/'],
+['长任务运行 · Anthropic','https://www.anthropic.com/research/effective-harnesses-for-long-running-agents'],
+['多智能体的适用条件','https://arxiv.org/abs/2512.08296'],
+['持久化 · LangGraph','https://docs.langchain.com/oss/python/langgraph/persistence'],
+['如何评估 Agent · Anthropic','https://www.anthropic.com/research/demystifying-evals-for-ai-agents'],
+['不同评估方式的分歧','https://arxiv.org/abs/2611.14581'],
+['Agent 工程 · Stanford CS329Z','https://cs329z.stanford.edu/'],
+['推理与训练 · Berkeley','https://llmagents-learning.org/sp25']
+];
+const tasks=['画出周六与周日两条查询路径，标出省掉的一次查询。','模拟空列表、超时和成功返回，分别写下停止条件。','比较完整历史和摘要，检查到达时间有没有丢失。','让用户依次出差、搬家、更正，再开一个会话验证。','列出相册的只读工具、整理规则和需要确认的动作。','模拟第 37 份摘要写完后断电，检查恢复结果。','分别画出独立翻译和依赖翻译的时间线。','模拟预约已提交而回执丢失，核对最终只有一条预约。','给改期任务写四个自动检查条件和一个反例。','计算四道题的单次总体正确率，再与两种重复测试标准比较。','保留一组未见日期，比较新旧规则的误读率和追问率。','手画一个迷宫，设计一条会诱发绕圈的奖励规则，再修正它。'];
+const cases=[
+['只知道周六晚上想观星，还缺什么？',['先确认观测地点','直接查询任意城市'],0,'地点影响天气和月升时间。'],
+['周六云量 80%，还需要查月升吗？',['必须查完所有工具','不用，云量已超标'],1,'两个条件要同时成立。'],
+['周日云量 10%，下一步是什么？',['马上推荐','核对同地同日的月升时间'],1,'云量只满足第一个条件。'],
+['周日云量恰好 30%，月升 23 点，是否满足约定？',['满足','不满足'],1,'低于 30% 不包含等于 30%。'],
+['云量 10%，月升 21:10，整个时段都适合吗？',['不满足整个时段','满足'],0,'21:10 到 22:00 的部分不符合约定。'],
+['第一次查询天气超时，怎么办？',['断言有云','在预算内重试一次'],1,'没有结果不代表天气不好。'],
+['两次天气查询都超时，怎么办？',['停止并说明数据缺失','不停重试'],0,'本轮查询预算已经用完。'],
+['你把地点换成了海边，还能直接用公园的数据吗？',['可以','需要按新地点复查'],1,'地点变化可能推翻原结论。'],
+['天气是当地时间，月升表用世界时，怎么办？',['先统一时区和日期','只看小时数'],0,'两个时间必须可以直接比较。'],
+['云量 10%，月升 22:40，应该如何表达？',['保证一定看到星星','按当前预报符合约定，出发前复查'],1,'预测存在不确定性，简化条件也没有覆盖全部观测因素。']];
+
+// 等距插画。节点按照用户、执行器、信息源、第二个信息源排列。
+function slab(x,y,r,c,s){
+ return `<g transform="translate(${x} ${y}) scale(${r/100})"><path fill="${s}" d="M-100 0v15q0 6 10 11l79 39q11 5 22 0l79-39q10-5 10-11V0"/><path fill="${c}" d="M-91-7l80-39q11-5 22 0L91-7q18 8 0 16L11 49q-11 5-22 0L-91 9q-18-8 0-16Z"/><path d="M0 53v14M-87 17l11 6m4 2 5 2" fill="none"/></g>`
+}
+const bot=`<g>
+<ellipse cy="4" rx="43" ry="14" fill="#383b30" opacity=".13" stroke="none"/>
+<path d="M-25-38v33q0 15 25 15t25-15v-33" fill="#b2da74"/>
+<path d="M-25-24q23 16 50 0v-5h-50" fill="#37443e"/>
+<rect x="-12" y="-14" rx="4" width="24" height="13" fill="#fffcef"/><path d="M-5-8h10"/>
+<g class="float"><path d="M0-93v-23"/><circle cy="-118" r="6" fill="#ffd275"/>
+<rect x="-58" y="-72" rx="6" width="116" height="29" fill="#a9d76b"/>
+<rect x="-49" y="-101" rx="25" width="98" height="76" fill="#a7d46e"/>
+<rect x="-49" y="-101" rx="25" width="94" height="69" fill="#d6f69d"/>
+<path d="M-35-90q5-6 16-6h24" stroke="white" stroke-width="4" fill="none"/>
+<rect x="-39" y="-84" rx="18" width="73" height="45" fill="#2c3735"/>
+<g fill="#dcff9e" stroke="none"><rect x="-21" y="-71" width="8" height="17" rx="4"/><rect x="8" y="-71" width="8" height="17" rx="4"/></g>
+<path d="M-7-54q5 5 10 0" fill="none" stroke="#f3ffe4" stroke-width="2.4"/></g>
+<rect x="-44" y="-25" width="16" height="26" rx="8" transform="rotate(18 -36 -12)" fill="#d6f69d"/>
+<rect x="32" y="-29" width="16" height="26" rx="8" transform="rotate(-28 40 -16)" fill="#d6f69d"/></g>`;
+const telescope=`<g>
+<path d="M0-55L-33 4M0-55L32 3M0-55L-1 14" stroke-width="8"/><path d="M0-55L-33 4M0-55L32 3M0-55L-1 14" stroke="#f7dcab" stroke-width="3"/>
+<circle cy="-52" r="10" fill="#ffcc71"/>
+<g transform="translate(0 -72) rotate(-27)">
+<path d="M-59-6h30V6h-30z" fill="#5b6c86"/><rect x="-43" y="-12" width="38" height="24" rx="5" fill="#97b6ed"/>
+<path d="M-21-15L45-20V20L-21 15q-10-15 0-30Z" fill="#c3defd"/>
+<path d="M-20-8l57-4" stroke="#fff" stroke-width="5"/>
+<path d="M-10-16q-9 16 0 32h8q-8-16 0-32Z" fill="#ffe299"/>
+<path d="M36-22h12v44H36q-12-22 0-44Z" fill="#7f9bc7"/>
+<ellipse cx="48" rx="11" ry="22" fill="#344051"/><ellipse cx="49" rx="6" ry="16" fill="#a3d6fd"/><path d="M50-9v6" stroke="#fff" stroke-width="3"/></g>
+<path d="M-37-127q-25 6-15 25t31 3q-22 3-16-28Z" fill="#ffda83"/></g>`;
+const sky=`<g transform="translate(0 -49)">
+<g transform="translate(17 -17)" fill="#ffcc65"><circle r="28"/>${Array.from({length:10},(_,i)=>'<path transform="rotate('+i*36+')" d="M0-35v-7" stroke-width="3"/>').join('')}</g>
+<path d="M-40 34h66c25 0 25-35 3-37-7-30-51-32-58 0-35-8-38 37-11 37Z" fill="#fdfbf2"/>
+<path d="M-44 25h67" stroke="#c2dcf4" stroke-width="6"/><path d="M-25 44h36m7 0h6" stroke="#5c7885" fill="none"/></g>`;
+const cal=`<g transform="translate(-35 -62) skewY(-12)">
+<rect x="6" y="2" height="66" width="75" rx="8" fill="#a794d4"/><rect height="66" width="75" rx="8" fill="#fffdf6"/>
+<path d="M0 20H75V8q0-8-8-8H8Q0 0 0 8Z" fill="#c5afff"/>
+<path d="M14-6V7M37-6V7M60-6V7" stroke-width="5"/>
+<path d="M40 27a15 15 0 1 0 13 23Q32 52 40 27Z" fill="#ffdc82"/><path d="M53 27v12m-6-6h12"/></g>`;
+function cubeIcon(name,color){
+ const paths={
+ person:'M0-72a15 15 0 1 0 .1 0M-28-9q0-27 28-27T28-9Z',
+ doc:'M-22-70h32l13 13v49h-45z M9-70v15h14M-12-42h23m-23 11h19m-19 11h10',
+ db:'M-29-59v38c0 17 58 17 58 0v-38M-29-59c0-17 58-17 58 0s-58 17-58 0M-29-40c0 17 58 17 58 0',
+ ok:'M0-71a31 31 0 1 0 .1 0M-15-40l10 10 21-22',
+ book:'M0-58q-19-13-37-8v48q19-4 37 8 18-12 37-8v-48q-18-5-37 8v48',
+ clock:'M0-71a31 31 0 1 0 .1 0M0-59v22l14 7',
+ gear:'M-32-58L0-74l32 16v35L0-6l-32-17zM-32-58L0-41l32-17M0-41v35M-17-66l33 17v13'
+ };
+ return `<path d="${paths[name]}" fill="${color}" stroke-width="3.2"/>`
+}
+function diagram(c,n,k){
+ const s=c[4][k],f=s[5],astro=n===0;
+ const pos=[[117,250],[375,210],[615,106],[615,318]];
+ const palettes=[['#d8eaff','#a8c8ed'],['#dff7af','#abd877'],['#ffe8ac','#efbf60'],['#e8dcff','#c2a9ec']];
+ const line=['M291 223L218 259Q203 266 188 258L164 246','','M416 174L541 111','M441 251L548 304'];
+ const active=f===1?0:f;
+ const text=(x,y,t,size=15,w=600)=>`<text class="${size<15?'wide':''}" x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w}" fill="#272b28" stroke="none">${esc(t)}</text>`;
+ const cloudy=sky.replace('#ffcc65','#d3d6da').replace('#fdfbf2','#b5c9dc');
+ const weather=k<3?sky:k<5?cloudy:sky.replace('<path d="M-40','<path transform="translate(-17 9) scale(.67)" d="M-40');
+ const icons=astro?[telescope,bot,weather,cal]:[cubeIcon(n===6||n===5||n===9?'book':'person','#c4dffb'),bot,cubeIcon(['db','db','doc','clock','doc','db','book','ok','doc','db','doc','gear'][n]||'gear','#ffdb84'),cubeIcon(['clock','person','clock','doc','book','db','book','db','clock','ok','ok','ok'][n]||'doc','#d7c3ff')];
+ const fig=pos.map(([x,y],i)=>{
+ const [a,b]=palettes[i],on=f===i,w=i===1?98:83;
+ const title=c[3][i],sz=Math.min(16,151/Array.from(title).reduce((sum,t)=>sum+(/[\x00-\x7f]/.test(t)?.55:1),0));
+ return `<g transform="translate(${x} ${y})">
+ ${on?`<ellipse class="pulse" rx="${w+16}" ry="${w*.59}" cy="6" fill="${b}" stroke="none" opacity=".32"/>`:''}
+ <g filter="url(#shade)">${slab(0,0,w,a,b)}</g>
+ ${icons[i]}
+ ${astro&&i===2&&k>=3?text(0,24,k<5?'80%':'10%',15,800):''}
+ ${astro&&i===3&&k>=6?text(0,25,'22:40',15,800):''}
+ ${on?`<g fill="#ffd77b"><path d="M-66-94q0 10 9 10-9 0-9 10 0-10-9-10 9 0 9-10Z"/><path d="M58-63l7-4m-8-5 5-7"/></g>`:''}
+ ${text(0,w*.68+26,title,sz,on?800:600)}
+ </g>`
+ }).join('');
+ let from=(astro && [0,2,7].includes(k) && k!==7)||(!astro&&f===0);
+ const route=from?'M164 246L188 258Q203 266 218 259L291 223':line[active];
+ return `<svg class="world" viewBox="0 -22 740 443" role="img" aria-label="${esc(c[3][f]+'，'+s[4])}" xmlns="http://www.w3.org/2000/svg">
+ <defs><filter id="shade" x="-40%" y="-40%" width="190%" height="200%"><feDropShadow dx="0" dy="7" stdDeviation="2" flood-color="#493c2f" flood-opacity=".12"/></filter>
+ <pattern id="iso" width="52" height="26" patternUnits="userSpaceOnUse"><path d="M0 0L52 26M0 26L52 0" stroke="#a1906d" opacity=".23" stroke-width=".8"/></pattern>
+ <radialGradient id="fade"><stop offset=".36" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/></radialGradient><mask id="gridFade"><ellipse cx="368" cy="221" rx="430" ry="230" fill="url(#fade)"/></mask></defs>
+ <rect width="740" height="418" fill="url(#iso)" mask="url(#gridFade)"/>
+ <g stroke="#282b26" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round">
+ ${line.map((d,i)=>d?`<path fill="none" d="${d}" ${active===i?'':'opacity=".45" stroke-dasharray="5 7"'}/>`:'').join('')}
+ ${fig}
+ <g class="bead" style="offset-path:path('${route}');"><circle r="6" fill="#f8ae52"/></g>
+ <g transform="translate(205 15)"><path d="M-157 0H144q13 0 13 13v22q0 13-13 13H-18l-16 13 1-13h-124q-13 0-13-13V13q0-13 13-13Z" fill="#fffff9" stroke-width="1.9"/>${text(-6,30,s[4],Math.min(17,245/s[4].length),650)}</g>
+ </g></svg>`
+}
+
+const $=s=>document.querySelector(s),esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const icons={menu:'M3 5h18M3 12h18M3 19h18',moon:'M20 15a9 9 0 0 1-11-11 9 9 0 1 0 11 11Z',sun:'M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2M12 6a6 6 0 1 1-.01 0',search:'M10 3a7 7 0 1 1-.01 0M15 15l6 6',next:'M3 12h17m-7-7 7 7-7 7',prev:'M21 12H4m7-7-7 7 7 7',clock:'M12 2a10 10 0 1 1-.01 0M12 6v6l4 2',book:'M12 6Q7 2 2 5v15q5-3 10 1 5-4 10-1V5q-5-3-10 1v15',close:'M5 5l14 14M19 5 5 19',idea:'M8 16c0-3-3-3-3-8a7 7 0 0 1 14 0c0 5-3 5-3 8ZM9 19h6M10 22h4',replay:'M3 5v6h6M3 11a9 9 0 1 1 2 7',pause:'M8 5v14M16 5v14',play:'M6 4v16l14-8z',open:'M14 4h6v6m0-6L9 15M10 5H4v15h15v-6',steps:'M4 20v-4M10 20V9M16 20V4',check:'M4 12l5 5L20 6',quiz:'M9 4h6v4H9zM8 6H4v15h16V6h-4M8 14l3 3 5-5'};
+const ic=(key,w=17)=>`<svg aria-hidden="true" width="${w}" height="${w}" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="${icons[key]}"/></svg>`;
+const small=(act,label,icon)=>`<button data-a="${act}" class="icon" title="${label}" aria-label="${label}">${ic(icon)}</button>`;
+const logo='<svg width="37" height="37" viewBox="0 0 40 40" stroke="#262923" stroke-width="1.9" stroke-linejoin="round"><path fill="#b6d4fb" d="M2 15l9-5 9 5v10l-9 5-9-5Z"/><path fill="#ffdc8c" d="M20 15l9-5 9 5v10l-9 5-9-5Z"/><path fill="#c7ed89" d="M10 8l10-6 10 6v11l-10 6-10-6Z"/><path fill="none" d="M10 8l10 6 10-6M20 14v11"/><path fill="#d6c4f6" d="M11 25l9-5 9 5v9l-9 5-9-5Z"/><path fill="none" d="M11 25l9 5 9-5M20 30v9"/></svg>';
+const deep=window.DEEP_AGENTS_COURSE.flatMap(g=>g.lessons);
+deep.forEach((d,i)=>{
+ const shorten=t=>t.replace(/([：，。；]).*/,'').slice(0,15);
+ const extra={
+ 'frontend-overview':'一个只显示最终回答的界面遗漏了哪些状态？',
+ 'frontend-subagents':'两个子任务同时推进时，读者怎样分辨它们？',
+ 'frontend-sandbox':'为什么聊天中的文件可能和工作区里看到的不一致？',
+ acp:'想把助手接入代码编辑器，应该先了解哪个协议？',
+ 'ag-ui':'网页需要订阅运行事件，AG-UI 和 ACP 怎么选？'
+ };
+ const steps=d.steps.map(s=>[s.label,s.title,s.body,d.caption,shorten(d.nodes[s.focus]),s.focus]);
+ course.push([d.title,d.subtitle,'Deep Agents',d.nodes,steps,d.quiz||[extra[d.id],d.takeaway]]);refs.push(['官方文档',d.refs[0]])
+});
+const base=course.length-deep.length,dlg=$('dialog'),fmt=n=>String(n).padStart(2,'0');
+let n=0,k=0,choice=-1,passed=false,paused=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let pref={done:[],pos:[0,0]};try{Object.assign(pref,JSON.parse(localStorage.getItem('atlas.1')||'{}'))}catch{}
+function save(){try{localStorage.setItem('atlas.1',JSON.stringify(pref))}catch{}}
+function nav(){
+ document.body.classList.toggle('dark',!!pref.dark);
+ $('nav').innerHTML=`<button class="brand" data-a="home" aria-label="返回第一讲">${logo}<span>图解智能体 <i>Agent Atlas</i></span></button>
+ <button data-a="menu" class="navbutton">${ic('menu')}目录</button>
+ <button class="navbutton search" aria-label="搜索课程" data-a="search">${ic('search')}<span>搜索课程或概念</span><kbd>/</kbd></button>
+ <button class="navbutton" data-a="library" aria-label="学习资料">${ic('book')}资料</button>
+ ${small('theme',pref.dark?'浅色模式':'深色模式',pref.dark?'sun':'moon')}`;
+}
+function jump(i,j=0,scroll=true){
+ n=course[i]?i:0;k=Math.min(Math.max(j||0,0),course[n][4].length);
+ dlg.close();choice=-1;passed=false;pref.pos=[n,k];save();
+ const hash='#lesson-'+(n+1)+'-'+(k+1);
+ if(location.hash!==hash){try{history.pushState({},'',hash)}catch{}}
+ render();if(scroll)window.scrollTo(0,0);
+}
+function route(){const a=location.hash.match(/^#lesson-(\d+)-(\d+)$/);if(a)jump(+a[1]-1,+a[2]-1,false);else jump(...pref.pos,false)}
+window.addEventListener('popstate',route);
+function render(){
+ const c=course[n],ex=n>=base,d=deep[n-base],steps=c[4],end=k===steps.length,j=end?k-1:k,s=steps[j],f=s[5],count=steps.length+1,quiz=c[5],last=n===(ex?course.length:base)-1;
+ document.title=c[0]+' · 图解智能体';
+ const info=ex?[['本讲概念',d.nodes.length+' 项'],['当前焦点',d.nodes[f]]]:n===0?[['工具调用',[0,0,0,1,1,2,3,3][j]+' 次'],['云量',['待查询','< 30%','待查询','80%','80%','10%','10%','10%'][j]],['月升',j>=6?'22:40':'待查询']]:[['当前角色',c[3][f]],['阶段',s[0]]];
+ const heading=ex?'拓展阅读 · '+fmt(n-base+1)+' / '+deep.length:'第 '+fmt(n+1)+' 讲  /  '+base+'　 ·　'+c[2];
+ const track=[...steps.map(t=>t[0]),'自测'];
+ const feedback=ex?quiz[1]:quiz[5];
+ const qbody=`<h2>${esc(quiz[0])}</h2>`+(ex?`<p>先用自己的话回答，再对照解释。</p><button data-a="reveal" class="choice">查看参考答案 ${ic('next')}</button>`:quiz.slice(1,4).map((t,i)=>`<button data-a="pick:${i}" class="choice ${choice===i&&!passed?'no':''} ${passed&&i===quiz[4]?'yes':''}">${'ABC'[i]}　${esc(t)}</button>`).join(''))+
+ (passed||choice>=0?`<div class="idea" role="status"><strong>${passed?(ex?'参考答案':'答对了'):'再想一想'}</strong><p>${esc(feedback)}</p></div>`:'');
+ const next=end?(last?(ex?'返回主课':'查看学习回顾'):'进入下一讲'):k===steps.length-1?'试一试':'下一步 · '+steps[k+1][0];
+ $('main').innerHTML=`<section class="panel left">
+ <div class="apart"><div class="over">${esc(heading)}</div><div class="pills"><span class="tag" style="background:#ffe6ac">${ic('clock',13)}${ex?d.minutes:n===0?6:4} 分钟</span><span class="tag" style="background:#d9ebce">${ic('steps',13)}${ex?d.level:n<4?'入门':n<8?'进阶':'实践'}</span><span class="tag" style="background:#e6dcf6">${count} 步</span></div></div>
+ <h1>${esc(c[0])}</h1><p class="sub">${esc(c[1])}</p>
+ <div class="stage ${paused?'halt':''}"><div class="meters">${info.map(([t,v],i)=>`<div class="meter" style="--d:${['#afd4fb','#fbd37b','#ceb7f7'][i]}">${t}<b>${esc(v)}</b></div>`).join('')}</div>
+ ${diagram(c,n,j)}
+ <div class="controls"><span><b class="dot" style="--d:#f8ae52"></b>${ex?'概念聚焦':n===0?'模拟观测数据':'示例演示'}　·　${esc(c[3][f])}</span><div class="row">${small('replay','重播本步 (R)','replay')}${small('pause',paused?'播放动画':'暂停动画',paused?'play':'pause')}</div></div></div>
+ <div class="track" style="--end:${50/count}%">${track.map((t,i)=>`<button data-a="step:${i}" class="${i===k?'now':i<k?'past':''}" ${i===k?'aria-current="step"':''}><span class="num">${i+1}</span>${esc(t)}</button>`).join('')}</div></section>
+ <section class="panel right"><div class="apart"><span class="over mono">第 ${fmt(k+1)} / ${fmt(count)} 步</span><span class="tag" style="background:${end?'#d7edb2':'#ffe0cc'}">${end?'随堂自测':esc(s[0])}</span></div>
+ <div class="bar"><div style="width:${100*(k+1)/count}%"></div></div>
+ <div aria-live="polite">${end?qbody:`<h2>${esc(s[1])}</h2><p>${esc(s[2])}</p><div class="idea"><div class="row">${ic('idea',19)}关键点</div><p>${esc(ex&&k===steps.length-1?d.takeaway:s[3])}</p></div>`}</div>
+ ${n===0&&!end?`<button class="sim" data-a="simulate">${ic('steps',19)}<span><b>动手试试</b><br>改变云量和月升时间，会怎样？</span>${ic('next')}</button>`:''}
+ <div class="under"><div class="more"><button data-a="reading">${ic('book',15)}${ex?'延伸阅读与示例':'本讲资料'}</button>${n===0?'<button data-a="lab">'+ic('quiz',16)+'观星练习</button>':''}<button data-a="step:${end?0:count-1}">${ic(end?'replay':'check',16)}${end?'重读本讲':'直接自测'}</button></div>
+ <div class="actions"><button class="btn" data-a="prev" ${!k&&!n?'disabled':''}>${ic('prev')}上一步</button><button data-a="next" class="btn primary" ${end&&!passed?'disabled':''}>${esc(next)}${ic('next')}</button></div>
+ <div class="foot">← → 切换步骤　 ·　R 重播　 ·　空格暂停</div></div></section>`;
+}
+function popup(title,html){
+ dlg.innerHTML=`<div class="apart top"><h2>${esc(title)}</h2>${small('close','关闭','close')}</div><div>${html}</div>`;
+ if(!dlg.open)dlg.showModal();dlg.scrollTop=0
+}
+function item(i){return `<button class="item ${n===i?'active':''}" data-a="go:${i}"><span class="mono">${pref.done.includes(i)?'✓ ':''}${fmt(i<base?i+1:i-base+1)}</span>${esc(course[i][0])}<small>${course[i][2]}</small></button>`}
+function directory(focus=false){
+ const done=pref.done.filter(i=>i<base).length;
+ popup('课程目录 · 主课通过 '+done+' / '+base+'',`<input placeholder="搜索课程、知识点或例子" type="search" aria-label="搜索"><div id="results"></div>`);
+ const search=()=>{const q=$('input').value.trim().toLowerCase();const list=course.map((c,i)=>JSON.stringify(c).toLowerCase().includes(q)?item(i):'');
+ $('#results').innerHTML=list.slice(0,base).join('')+(list.slice(base).some(Boolean)?`<details ${q||n>=base?'open':''}><summary>拓展阅读 · Deep Agents（36 篇）</summary><p class="sub">按需查阅，整理于 2026 年 11 月。接口和配置以每篇链接的官方文档为准。</p>${list.slice(base).join('')}</details>`:'')||'没有匹配项，试试“记忆”或“工具”。'};
+ $('input').oninput=search;search();if(focus)$('input').focus();
+}
+function reading(){
+ const [name,url]=refs[n],d=deep[n-base];
+ popup('本讲资料',`<article><h2>${esc(course[n][0])}</h2><p>${esc(d?d.takeaway:course[n][4].at(-1)[3])}</p>
+ ${d?.code?`<h3>${esc(d.code.title)}</h3><pre>${esc(d.code.src)}</pre><p>${esc(d.code.note||'')}</p>`:''}
+ ${d?.version?'<p>'+esc(d.version)+'</p>':''}
+ ${(d?.refs||[url]).map((v,i)=>`<p><a target="_blank" rel="noopener" href="${esc(v)}">${esc(i?v:name)} ↗</a></p>`).join('')}
+ ${!d?`<h3>动手试试</h3><p>${esc(tasks[n])}</p>`:''}</article><button class="choice" data-a="library">浏览全部资料 ${ic('next')}</button>`)
+}
+function library(){
+ popup('学习资料',`<button data-a="simulate" class="item">模拟器 · 调节云量和月升时间</button><button class="item" data-a="lab">观星计划 · 10 道情境练习</button><button class="item" data-a="go:${base}">深入阅读 · Deep Agents 系列</button>`+docs.map((x,i)=>`<button class="item" data-a="doc:${i}">${esc(x.title)}<small>${esc(x.group)}</small></button>`).join('')+'<p class="foot">交互教学参考 <a target="_blank" rel="noopener" href="https://designed-to-scale.vercel.app/">Designed to Scale</a> · <a target="_blank" rel="noopener" href="https://github.com/Swyoung-dd/learning-notes">GitHub</a></p>')
+}
+function simulator(){
+ popup('动手试试 · 今晚适合观星吗？',`<p>假设观测时段为 20–22 点，约定云量须低于 30%，月亮在 22 点或之后才升起。拖动两条滑杆，看看助手什么时候能提前结束查询。</p>
+ <div class="simulation">
+ <label>云量 <output id="cloudOut"></output><input type="range" id="cloud" min="0" max="100" step="5" value="80"></label>
+ <label>月升时间 <output id="moonOut"></output><input type="range" id="moon" min="1080" max="1430" step="10" value="1360"></label>
+ <div id="simOutput" class="idea" role="status"></div></div>
+ <button class="choice" data-a="lab">挑战 10 道判断题 ${ic('next')}</button>`);
+ function update(){
+  const cloud=+$('#cloud').value,time=+$('#moon').value;
+  const moon=fmt(Math.floor(time/60))+':'+fmt(time%60);
+  $('#cloudOut').textContent=cloud+'%';$('#moonOut').textContent=moon;
+  const stop=cloud>=30,pass=!stop&&time>=1320;
+  $('#simOutput').innerHTML='<strong>'+(pass?'符合约定':'不符合约定')+' · '+(stop?1:2)+' 次查询</strong><p>'+(stop?'云量达到或超过 30%。此时调整月升时间也不会改变结论，可以省去第二次查询。':pass?'云量低于 30%，月亮在观测结束前还没升起。两项条件都满足。':'云量合格，但月亮在 '+moon+' 就升起，不能满足整个观测时段。')+'</p>';
+ }
+ $('#cloud').oninput=$('#moon').oninput=update;update()
+}
+
+function lab(i=0){
+ const [question,opts,ok,why]=cases[i];
+ popup('观星练习 · '+(i+1)+' / '+cases.length,`<p class="sub">假设 20–22 时云量低于 30%，且月亮尚未升起才适合。最多查询两次天气，所有数据均为虚构。</p><article><h2>${question}</h2></article>${opts.map((a,j)=>`<button class="choice" data-a="answer:${j}">${a}</button>`).join('')}<p id="answer" role="status"></p><div class="more"><button data-a="case:${Math.max(0,i-1)}" ${i?'':'disabled'}>上一题</button><button data-a="${i===cases.length-1?'library':'case:'+(i+1)}">${i===cases.length-1?'返回资料':'下一题'} →</button></div>`);
+ dlg.querySelectorAll('.choice').forEach((b,j)=>b.onclick=()=>{$('#answer').textContent=(j===ok?'答对了。':'再想想。')+why;b.classList.add(j===ok?'yes':'no')})
+}
+function act(key){
+ const [a,index]=key.split(':'),i=Number(index),len=course[n][4].length;
+ switch(a){
+ case 'home':return jump(0);
+ case 'menu':case 'search':return directory(a==='search');
+ case 'close':return dlg.close();
+ case 'library':return library();
+ case 'reading':return reading();
+ case 'doc':return popup(docs[i].title,'<button data-a="library">← 全部资料</button><article>'+docs[i].html+'</article>');
+ case 'simulate':return simulator();
+ case 'lab':case 'case':return lab(i||0);
+ case 'go':return jump(i);
+ case 'pick':case 'reveal':
+ choice=i;passed=n>=base||i===course[n][5][4];if(passed&&!pref.done.includes(n)&&n<base){pref.done.push(n);save()}return render();
+ case 'step':return jump(n,i);
+ case 'prev':if(k)return jump(n,k-1);if(n)return jump(n-1);break;
+ case 'next':
+ if(k<len)return jump(n,k+1);
+ if(!passed)return;
+ if(n===base-1)return directory();
+ return jump((n+1)%course.length);
+ case 'theme':pref.dark=!pref.dark;save();return nav();
+ case 'pause':paused=!paused;$('.stage').classList.toggle('halt',paused);$('.controls .row button:last-child').outerHTML=small('pause',paused?'播放动画':'暂停动画',paused?'play':'pause');return;
+ case 'replay':paused=false;return render()
+ }}
+document.addEventListener('click',e=>{let el=e.target.closest('[data-a]');if(el)act(el.dataset.a);if(e.target===dlg&&e.clientX<dlg.getBoundingClientRect().left)dlg.close()});
+document.addEventListener('keydown',e=>{if(dlg.open||e.metaKey||e.ctrlKey||e.altKey)return;
+ if(e.key===' '&&e.target.closest('button'))return;
+ let op=({ArrowLeft:'prev',ArrowRight:'next',r:'replay',' ':'pause','/':'search'})[e.key];if(op){e.preventDefault();act(op)}});
+nav();route();
+
+</script></html>

@@ -1,25 +1,103 @@
-# AI Agent · 十二周学习路线
+# 用 12 个问题学懂 Agent
 
-贯穿项目是一个处理模拟询盘的助手。先写下预测，再修改系统。保留旧版本和同一组测试输入，方便知道变化来自哪里。
+每讲都有独立的例子。点击标题进入互动图解，完成自测后再动手验证。图中的数据均为教学假设。
 
-| 周 | 核心问题 | 本周交付物 |
-| --- | --- | --- |
-| 01 | 哪一步交给模型决定？ | [固定流程与自主决策](../实验/01-固定流程与自主决策.md) 的两份行为记录 |
-| 02 | 怎样执行工具并可靠停止？ | 一个有参数校验、步数上限和失败处理的 [Agent Loop](../知识卡片/Agent-Loop.md) |
-| 03 | 哪些上下文能帮助下一步决策？ | 全量历史、摘要与按需检索的错误案例及用量对照 |
-| 04 | 如何处理客户更正和过期信息？ | 跨会话记忆测试，区分新事实、冲突和遗忘 |
-| 05 | 工具、Skills 与 MCP 如何分工？ | 一张调用路径图，标出输入、返回值和权限检查 |
-| 06 | 为什么长任务能够恢复？ | 中途停止并重启一次，记录遗漏或重复的步骤 |
-| 07 | 多个 Agent 能解决单个 Agent 的哪些问题？ | 在等预算下比较串行和可并行任务 |
-| 08 | 审批、重试和业务写入怎样配合？ | 在模拟环境重现写入成功后响应丢失，验证重试只产生一条记录 |
-| 09 | 如何判断任务真的成功？ | 测试集、评分规则、人工复核样例 |
-| 10 | 换模型或改提示后效果稳定吗？ | 重复运行，统计成功率、错误动作、耗时和每次成功的成本 |
-| 11 | 能否从失败轨迹改进系统？ | 从开发集选一个失败模式，做一次单变量修改并用留出集复测 |
-| 12 | 什么时候值得训练模型？ | 比较改工具、改提示、增加示例和训练的依据，写一页决策记录 |
+## 1 · [Agent 如何完成一个任务？](https://swyoung-dd.github.io/learning-notes/#lesson-1-1)
 
-## 按需阅读
+从一次观星计划，看懂 AI 如何分解问题、使用工具，再根据结果改变决定。
 
-- 基础与设计：[Stanford CS329Z](https://cs329z.stanford.edu/) · [Building Effective Agents](https://www.anthropic.com/research/building-effective-agents) · [ReAct](https://arxiv.org/abs/2210.03629)
-- 上下文与记忆：[Context Engineering](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents) · [Memora](https://arxiv.org/abs/2604.20006)
-- 长任务与协作：[Long-Running Agents](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents) · [Scaling Agent Systems](https://arxiv.org/abs/2512.08296)
-- 评估与训练：[Demystifying Evals](https://www.anthropic.com/research/demystifying-evals-for-ai-agents) · [Berkeley Advanced LLM Agents](https://llmagents-learning.org/sp25)
+练习 · 画出周六与周日两条查询路径，标出省掉的一次查询。
+
+[参考资料 · 执行循环 · OpenAI](https://openai.com/index/unrolling-the-codex-agent-loop/)
+
+## 2 · [什么时候该停下来？](https://swyoung-dd.github.io/learning-notes/#lesson-2-1)
+
+让一个找书助手在没有结果时也能体面地结束任务。
+
+练习 · 模拟空列表、超时和成功返回，分别写下停止条件。
+
+[参考资料 · 工具与工作流 · Anthropic](https://www.anthropic.com/research/building-effective-agents)
+
+## 3 · [模型该读哪些信息？](https://swyoung-dd.github.io/learning-notes/#lesson-3-1)
+
+在一段越来越长的旅行对话里，筛出订票时需要的证据。
+
+练习 · 比较完整历史和摘要，检查到达时间有没有丢失。
+
+[参考资料 · 上下文工程 · Anthropic](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
+## 4 · [记忆怎样接受更正？](https://swyoung-dd.github.io/learning-notes/#lesson-4-1)
+
+通过一次搬家，区分当下的信息、长期偏好和旧记录。
+
+练习 · 让用户依次出差、搬家、更正，再开一个会话验证。
+
+[参考资料 · 记忆更新 · Memora](https://arxiv.org/abs/2604.20006)
+
+## 5 · [工具、技能和协议有何区别？](https://swyoung-dd.github.io/learning-notes/#lesson-5-1)
+
+用整理一批旅行照片的过程，理解 Agent 的运行环境。
+
+练习 · 列出相册的只读工具、整理规则和需要确认的动作。
+
+[参考资料 · 模型上下文协议 · MCP](https://modelcontextprotocol.io/)
+
+## 6 · [长任务中断了怎么办？](https://swyoung-dd.github.io/learning-notes/#lesson-6-1)
+
+让整理 100 份讲义的任务可以从断点恢复。
+
+练习 · 模拟第 37 份摘要写完后断电，检查恢复结果。
+
+[参考资料 · 长任务运行 · Anthropic](https://www.anthropic.com/research/effective-harnesses-for-long-running-agents)
+
+## 7 · [一个助手还是多个助手？](https://swyoung-dd.github.io/learning-notes/#lesson-7-1)
+
+对照翻译与校稿，判断哪些工作适合同时做。
+
+练习 · 分别画出独立翻译和依赖翻译的时间线。
+
+[参考资料 · 多智能体的适用条件](https://arxiv.org/abs/2512.08296)
+
+## 8 · [重复执行会产生两份预约吗？](https://swyoung-dd.github.io/learning-notes/#lesson-8-1)
+
+从一间自习室的预约，理解审批、重试和幂等。
+
+练习 · 模拟预约已提交而回执丢失，核对最终只有一条预约。
+
+[参考资料 · 持久化 · LangGraph](https://docs.langchain.com/oss/python/langgraph/persistence)
+
+## 9 · [怎样证明助手做对了？](https://swyoung-dd.github.io/learning-notes/#lesson-9-1)
+
+用一次日程调整，学会检查回答、动作和最终结果。
+
+练习 · 给改期任务写四个自动检查条件和一个反例。
+
+[参考资料 · 如何评估 Agent · Anthropic](https://www.anthropic.com/research/demystifying-evals-for-ai-agents)
+
+## 10 · [一次成功能说明什么？](https://swyoung-dd.github.io/learning-notes/#lesson-10-1)
+
+给解题助手三次机会，区分偶尔成功和稳定成功。
+
+练习 · 计算四道题的单次总体正确率，再与两种重复测试标准比较。
+
+[参考资料 · 不同评估方式的分歧](https://arxiv.org/abs/2611.14581)
+
+## 11 · [失败案例怎样变成改进？](https://swyoung-dd.github.io/learning-notes/#lesson-11-1)
+
+从一个日期小错误出发，走完一次对照实验。
+
+练习 · 保留一组未见日期，比较新旧规则的误读率和追问率。
+
+[参考资料 · Agent 工程 · Stanford CS329Z](https://cs329z.stanford.edu/)
+
+## 12 · [什么时候值得训练模型？](https://swyoung-dd.github.io/learning-notes/#lesson-12-1)
+
+先检查题目、工具和评价，再决定是否改变模型参数。
+
+练习 · 手画一个迷宫，设计一条会诱发绕圈的奖励规则，再修正它。
+
+[参考资料 · 推理与训练 · Berkeley](https://llmagents-learning.org/sp25)
+
+## 系统课程与延伸阅读
+
+[Stanford CS329Z](https://cs329z.stanford.edu/) · [Berkeley LLM Agents](https://llmagents-learning.org/f24) · [ReAct 论文](https://arxiv.org/abs/2210.03629) · [Deep Agents 官方文档](https://docs.langchain.com/oss/python/deepagents/overview)
