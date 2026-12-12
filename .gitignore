@@ -13,3 +13,7 @@
 
 # 独立的公开互动课程
 !/index.html
+
+!/interview/
+/interview/*
+!/interview/index.html

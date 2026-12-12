@@ -1,3 +1,11 @@
+# [AI 面试速刷 · FlashQ](https://swyoung-dd.github.io/learning-notes/interview/)
+
+整理自 2026 年 9–12 月的 27 篇面经与复盘，43 道题涵盖 Agent、RAG、模型原理、训练对齐、推理部署和工程评测。点击题目旁的提及篇数查看每题来源。篇数是样本内考点覆盖量。
+
+[在线刷题](https://swyoung-dd.github.io/learning-notes/interview/) · [离线 HTML](interview/index.html)
+
+---
+
 # 图解智能体 · Agent Atlas
 
 **[直接打开互动课程 →](https://swyoung-dd.github.io/learning-notes/)**
